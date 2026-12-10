@@ -45,14 +45,22 @@ def load_probs(split: str, model: str = MODEL, processed_dir: Path = PROCESSED):
     return df["vehicle_id"].to_numpy(), df["window_class"].to_numpy().astype(int), probs
 
 
-def decision_costs(probs: np.ndarray) -> np.ndarray:
+def decision_costs(probs: np.ndarray, costs: np.ndarray = COST_MATRIX) -> np.ndarray:
     """Expected cost of predicting each class 0..4 (n x 5)."""
-    return probs @ COST_MATRIX
+    return probs @ costs
 
 
-def options(probs: np.ndarray) -> dict[str, np.ndarray]:
+def scaled_costs(check: float = 1.0, failure: float = 1.0) -> np.ndarray:
+    """The challenge matrix with early alarms (above the diagonal) and late or missed alarms
+    (below it) multiplied by `check` and `failure`: other prices, same structure."""
+    upper = np.triu(np.ones((5, 5)), 1)
+    lower = np.tril(np.ones((5, 5)), -1)
+    return COST_MATRIX * (upper * check + lower * failure)
+
+
+def options(probs: np.ndarray, costs: np.ndarray = COST_MATRIX) -> dict[str, np.ndarray]:
     """Per vehicle: risk, cost of not inspecting, best inspection class, its cost and the saving."""
-    ec = decision_costs(probs)
+    ec = decision_costs(probs, costs)
     best_alarm = 1 + ec[:, 1:].argmin(axis=1)
     alarm_cost = ec[np.arange(len(ec)), best_alarm]
     return {
@@ -73,9 +81,32 @@ def threshold_decisions(probs: np.ndarray, t: float) -> np.ndarray:
     return np.where(o["risk"] >= t, o["alarm_class"], 0)
 
 
-def capacity_decisions(probs: np.ndarray, k: int) -> np.ndarray:
+def capacity_path(probs: np.ndarray, y: np.ndarray, costs: np.ndarray = COST_MATRIX) -> dict:
+    """Realized and expected fleet cost after inspecting the first k vehicles of the ranking,
+    for every k from 0 to the number with a positive expected saving (fast: cumulative sums)."""
+    o = options(probs, costs)
+    order = np.argsort(-o["saving"], kind="stable")
+    order = order[o["saving"][order] > 0]
+    base_real = float(costs[y, 0].sum())
+    delta_real = costs[y[order], o["alarm_class"][order]] - costs[y[order], 0]
+    real = base_real + np.concatenate([[0.0], np.cumsum(delta_real)])
+    exp_ = float(o["cost_no_inspection"].sum()) - np.concatenate(
+        [[0.0], np.cumsum(o["saving"][order])]
+    )
+    caught = np.concatenate([[0], np.cumsum(y[order] >= 1)])
+    return {
+        "inspections": np.arange(len(order) + 1),
+        "realized": real,
+        "expected": exp_,
+        "caught": caught,
+        "order": order,
+        "alarm_class": o["alarm_class"],
+    }
+
+
+def capacity_decisions(probs: np.ndarray, k: int, costs: np.ndarray = COST_MATRIX) -> np.ndarray:
     """Inspect the k vehicles with the largest positive expected saving."""
-    o = options(probs)
+    o = options(probs, costs)
     order = np.argsort(-o["saving"], kind="stable")
     chosen = order[: max(0, k)]
     chosen = chosen[o["saving"][chosen] > 0]

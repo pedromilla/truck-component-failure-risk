@@ -1,54 +1,12 @@
-"""Pipeline stages. Replace the demo stages with the project's real ones."""
+"""Pipeline stages run by `python -m fleethealth <stage>` (see the Makefile)."""
 
 from __future__ import annotations
 
 import logging
-from pathlib import Path
-
-import numpy as np
-import pandas as pd
 
 from fleethealth import ingest
-from fleethealth.config import APP_DATA, SEED
-from fleethealth.schemas import DEMO_SCHEMA
 
 log = logging.getLogger(__name__)
-APP_FILE = "demo.parquet"
-
-
-def make_demo_data(n_assets: int = 3, n_periods: int = 24, seed: int = SEED) -> pd.DataFrame:
-    """Build a seeded demo table: one non-negative monthly value per asset."""
-    rng = np.random.default_rng(seed)
-    periods = pd.date_range("2024-01-01", periods=n_periods, freq="MS")
-    frames = []
-    for i in range(n_assets):
-        level, slope = rng.uniform(20, 60), rng.normal(0, 0.5)
-        values = level + slope * np.arange(n_periods) + rng.normal(0, 4, n_periods)
-        frames.append(
-            pd.DataFrame(
-                {
-                    "asset_id": f"A{i + 1:02d}",
-                    "period": periods,
-                    "value": np.clip(values, 0, None).round(2),
-                }
-            )
-        )
-    return DEMO_SCHEMA.validate(pd.concat(frames, ignore_index=True))
-
-
-def load_app_data(path: Path | None = None) -> pd.DataFrame:
-    """Read the precomputed app table and validate its contract."""
-    return DEMO_SCHEMA.validate(pd.read_parquet(path or APP_DATA / APP_FILE))
-
-
-def write_demo_app_data() -> Path:
-    """Write the template demo table read by the placeholder app (replaced in step 5.6)."""
-    df = make_demo_data()
-    APP_DATA.mkdir(parents=True, exist_ok=True)
-    out = APP_DATA / APP_FILE
-    df.to_parquet(out, index=False)
-    log.info("wrote %s shape=%s", out.name, df.shape)
-    return out
 
 
 def run_data() -> dict[str, object]:
@@ -72,8 +30,10 @@ def run_train() -> dict[str, object]:
 
 def run_evaluate() -> dict[str, object]:
     """Models with GroupKFold, calibration and the final test (5.4), then the decision (5.5)."""
-    from fleethealth import decision, models
+    from fleethealth import app_data, decision, docs, models
 
     metrics = models.run()
     metrics["decision"] = decision.run()
+    app_data.run()
+    docs.run()
     return metrics

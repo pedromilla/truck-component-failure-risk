@@ -191,8 +191,20 @@ test, and each `threshold` on P(failure within 48 time units): `inspections`, `e
 `processed/decision_capacity_curve.parquet`: the same per workshop `capacity` (at most k
 inspections, highest expected saving first). Summary: [`reports/decision.md`](../reports/decision.md).
 
+### App tables (`data/app/`, versioned)
+
+| File | Content |
+|---|---|
+| `fleet.parquet` | The 5,045 test vehicles at their last readout: calibrated Cox probabilities `p0`…`p4`, expected `saving` of an inspection, suggested `alarm_class`, `inspect` (positive saving), `rank`, `window_class` (what happened), age, readouts and specification codes. |
+| `contributions.parquet` | Per test vehicle, its 10 largest contributions to the Cox log hazard (`feature`, `value`) and the sum of the rest (`feature` = `rest`). |
+| `km.parquet` | Kaplan-Meier curves of the fleet and of each specification category. |
+| `metrics.json` | Figures from `reports/*.json` and the published comparison numbers (Dimidov et al., arXiv:2606.12486, not recomputed). |
+
+The app recomputes decisions for other costs and capacities from `fleet.parquet`; it never
+trains.
+
 ## Synthetic data and assumptions
 
-- No synthetic data; `app/demo.parquet` is the template's demo table until step 5.6.
+- No synthetic data.
 - The test labels are public: test is kept for the final evaluation only; model choices use
   cross-validation on train and the validation set.

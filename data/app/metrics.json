@@ -1,0 +1,472 @@
+{
+  "weibull": {
+    "beta": 2.400008708813637,
+    "beta_lower": 2.3208208790755824,
+    "beta_upper": 2.479196538551691,
+    "eta": 695.0902819957189,
+    "eta_lower": 672.5146646137781,
+    "eta_upper": 717.6658993776597,
+    "median_life": 596.64874685833
+  },
+  "logrank": [
+    {
+      "spec": "Spec_7",
+      "categories": 9,
+      "vehicles": 23550,
+      "chi2": 425.33713168461657,
+      "p_value": 7.084589011614517e-87
+    },
+    {
+      "spec": "Spec_2",
+      "categories": 8,
+      "vehicles": 22817,
+      "chi2": 261.32040375046915,
+      "p_value": 1.0767192965918555e-52
+    },
+    {
+      "spec": "Spec_3",
+      "categories": 4,
+      "vehicles": 23550,
+      "chi2": 96.588306185446,
+      "p_value": 8.412917985066023e-21
+    },
+    {
+      "spec": "Spec_6",
+      "categories": 6,
+      "vehicles": 23305,
+      "chi2": 98.64483858573058,
+      "p_value": 1.020035837362993e-19
+    },
+    {
+      "spec": "Spec_1",
+      "categories": 16,
+      "vehicles": 22818,
+      "chi2": 113.50875617108613,
+      "p_value": 3.4080487534207975e-17
+    },
+    {
+      "spec": "Spec_0",
+      "categories": 2,
+      "vehicles": 23512,
+      "chi2": 64.99998528792011,
+      "p_value": 7.489862947127226e-16
+    },
+    {
+      "spec": "Spec_4",
+      "categories": 2,
+      "vehicles": 23550,
+      "chi2": 47.60566420538024,
+      "p_value": 5.211768038383757e-12
+    },
+    {
+      "spec": "Spec_5",
+      "categories": 4,
+      "vehicles": 23488,
+      "chi2": 4.3272363291721705,
+      "p_value": 0.22822784467273535
+    }
+  ],
+  "repairs": 2272,
+  "vehicles_train": 23550,
+  "cv": {
+    "lightgbm": {
+      "uno_c": 0.5028623076679501,
+      "ibs": 0.01390859523672908,
+      "td_auc": 0.548629676191802,
+      "cost_per_vehicle": 3.727316318562751
+    },
+    "xgboost_aft": {
+      "uno_c": 0.5237978506922574,
+      "ibs": 0.01302542612756826,
+      "td_auc": 0.5771405483194051,
+      "cost_per_vehicle": 3.8361947884957464
+    },
+    "rsf": {
+      "uno_c": 0.48948380739733083,
+      "ibs": 0.013465606974068829,
+      "td_auc": 0.5088364219144578,
+      "cost_per_vehicle": 5.87765129426597
+    },
+    "cox": {
+      "uno_c": 0.6407494783911634,
+      "ibs": 0.012930668967604607,
+      "td_auc": 0.6310026378975615,
+      "cost_per_vehicle": 7.372741338771992
+    },
+    "logistic": {
+      "uno_c": 0.4991051992780941,
+      "ibs": 0.014612611641068998,
+      "td_auc": 0.5150152938038474,
+      "cost_per_vehicle": 6.18658868877632
+    },
+    "weibull": {
+      "uno_c": 0.2649995250939681,
+      "ibs": 0.013422441839749256,
+      "td_auc": 0.32987991056187677,
+      "cost_per_vehicle": 9.462977875820295
+    }
+  },
+  "test": {
+    "lightgbm": {
+      "challenge_cost": 51344,
+      "alarms": 964,
+      "auc_imminent": 0.5809622162918363,
+      "ap_imminent": 0.049575158659545364,
+      "ece_imminent": 0.024902278754187893
+    },
+    "xgboost_aft": {
+      "challenge_cost": 49726,
+      "alarms": 1127,
+      "auc_imminent": 0.5797715109748846,
+      "ap_imminent": 0.04792575959721138,
+      "ece_imminent": 0.024335056895442977
+    },
+    "rsf": {
+      "challenge_cost": 40955,
+      "alarms": 2421,
+      "auc_imminent": 0.6599222091677128,
+      "ap_imminent": 0.05712628308108911,
+      "ece_imminent": 0.008614167331472262
+    },
+    "cox": {
+      "challenge_cost": 36867,
+      "alarms": 2498,
+      "auc_imminent": 0.698329278136697,
+      "ap_imminent": 0.06568455993310261,
+      "ece_imminent": 0.006074592160048965
+    },
+    "logistic": {
+      "challenge_cost": 44453,
+      "alarms": 1585,
+      "auc_imminent": 0.6334825186074636,
+      "ap_imminent": 0.04546039570042097,
+      "ece_imminent": 0.015718760859495924
+    },
+    "weibull": {
+      "challenge_cost": 57836,
+      "alarms": 2416,
+      "auc_imminent": 0.43426128871946756,
+      "ap_imminent": 0.023242536512684243,
+      "ece_imminent": 0.02162545120921143
+    }
+  },
+  "reference_test": {
+    "always_0": 56100,
+    "always_1": 73621,
+    "always_2": 65606,
+    "always_3": 56440,
+    "always_4": 49671
+  },
+  "best": "cox",
+  "decision": {
+    "model": "cox",
+    "rules": {
+      "validation": {
+        "never_inspect": {
+          "inspections": 0,
+          "expected_cost": 57399.994809266245,
+          "realized_cost": 57400,
+          "failures_caught": 0,
+          "failures": 136,
+          "false_alarms": 0
+        },
+        "bayes": {
+          "inspections": 2660,
+          "expected_cost": 42527.63830307464,
+          "realized_cost": 36060,
+          "failures_caught": 110,
+          "failures": 136,
+          "false_alarms": 2550
+        },
+        "threshold": {
+          "inspections": 2254,
+          "expected_cost": 42676.9232336516,
+          "realized_cost": 34128,
+          "failures_caught": 105,
+          "failures": 136,
+          "false_alarms": 2149
+        }
+      },
+      "test": {
+        "never_inspect": {
+          "inspections": 0,
+          "expected_cost": 57127.552361527676,
+          "realized_cost": 56100,
+          "failures_caught": 0,
+          "failures": 142,
+          "false_alarms": 0
+        },
+        "bayes": {
+          "inspections": 2498,
+          "expected_cost": 42326.26011397829,
+          "realized_cost": 36867,
+          "failures_caught": 111,
+          "failures": 142,
+          "false_alarms": 2387
+        },
+        "threshold": {
+          "inspections": 2123,
+          "expected_cost": 42462.28845744642,
+          "realized_cost": 37680,
+          "failures_caught": 99,
+          "failures": 142,
+          "false_alarms": 2024
+        }
+      }
+    },
+    "capacity": {
+      "validation": [
+        {
+          "capacity": 0,
+          "inspections": 0,
+          "expected_cost": 57399.994809266245,
+          "realized_cost": 57400,
+          "failures_caught": 0,
+          "failures": 136,
+          "false_alarms": 0
+        },
+        {
+          "capacity": 50,
+          "inspections": 50,
+          "expected_cost": 54397.2969007084,
+          "realized_cost": 56880,
+          "failures_caught": 2,
+          "failures": 136,
+          "false_alarms": 48
+        },
+        {
+          "capacity": 100,
+          "inspections": 100,
+          "expected_cost": 53122.61952358289,
+          "realized_cost": 55353,
+          "failures_caught": 7,
+          "failures": 136,
+          "false_alarms": 93
+        },
+        {
+          "capacity": 200,
+          "inspections": 200,
+          "expected_cost": 51434.84328090453,
+          "realized_cost": 51883,
+          "failures_caught": 17,
+          "failures": 136,
+          "false_alarms": 183
+        },
+        {
+          "capacity": 300,
+          "inspections": 300,
+          "expected_cost": 50194.24318221459,
+          "realized_cost": 51567,
+          "failures_caught": 20,
+          "failures": 136,
+          "false_alarms": 280
+        },
+        {
+          "capacity": 500,
+          "inspections": 500,
+          "expected_cost": 48315.01289603299,
+          "realized_cost": 47970,
+          "failures_caught": 32,
+          "failures": 136,
+          "false_alarms": 468
+        },
+        {
+          "capacity": 750,
+          "inspections": 750,
+          "expected_cost": 46637.66215087993,
+          "realized_cost": 42732,
+          "failures_caught": 48,
+          "failures": 136,
+          "false_alarms": 702
+        },
+        {
+          "capacity": 1000,
+          "inspections": 1000,
+          "expected_cost": 45425.68045934069,
+          "realized_cost": 40562,
+          "failures_caught": 60,
+          "failures": 136,
+          "false_alarms": 940
+        },
+        {
+          "capacity": 1500,
+          "inspections": 1500,
+          "expected_cost": 43825.07446243824,
+          "realized_cost": 37951,
+          "failures_caught": 78,
+          "failures": 136,
+          "false_alarms": 1422
+        },
+        {
+          "capacity": 2000,
+          "inspections": 2000,
+          "expected_cost": 42931.2219879562,
+          "realized_cost": 35743,
+          "failures_caught": 95,
+          "failures": 136,
+          "false_alarms": 1905
+        },
+        {
+          "capacity": 3000,
+          "inspections": 2660,
+          "expected_cost": 42527.63830307464,
+          "realized_cost": 36060,
+          "failures_caught": 110,
+          "failures": 136,
+          "false_alarms": 2550
+        },
+        {
+          "capacity": 5045,
+          "inspections": 2660,
+          "expected_cost": 42527.63830307464,
+          "realized_cost": 36060,
+          "failures_caught": 110,
+          "failures": 136,
+          "false_alarms": 2550
+        }
+      ],
+      "test": [
+        {
+          "capacity": 0,
+          "inspections": 0,
+          "expected_cost": 57127.552361527676,
+          "realized_cost": 56100,
+          "failures_caught": 0,
+          "failures": 142,
+          "false_alarms": 0
+        },
+        {
+          "capacity": 50,
+          "inspections": 50,
+          "expected_cost": 54573.05321123717,
+          "realized_cost": 55184,
+          "failures_caught": 4,
+          "failures": 142,
+          "false_alarms": 46
+        },
+        {
+          "capacity": 100,
+          "inspections": 100,
+          "expected_cost": 53153.133559429196,
+          "realized_cost": 52946,
+          "failures_caught": 11,
+          "failures": 142,
+          "false_alarms": 89
+        },
+        {
+          "capacity": 200,
+          "inspections": 200,
+          "expected_cost": 51265.214992712834,
+          "realized_cost": 51503,
+          "failures_caught": 16,
+          "failures": 142,
+          "false_alarms": 184
+        },
+        {
+          "capacity": 300,
+          "inspections": 300,
+          "expected_cost": 49932.65407523656,
+          "realized_cost": 49772,
+          "failures_caught": 24,
+          "failures": 142,
+          "false_alarms": 276
+        },
+        {
+          "capacity": 500,
+          "inspections": 500,
+          "expected_cost": 47914.213881418844,
+          "realized_cost": 47310,
+          "failures_caught": 36,
+          "failures": 142,
+          "false_alarms": 464
+        },
+        {
+          "capacity": 750,
+          "inspections": 750,
+          "expected_cost": 46144.23276846791,
+          "realized_cost": 43218,
+          "failures_caught": 51,
+          "failures": 142,
+          "false_alarms": 699
+        },
+        {
+          "capacity": 1000,
+          "inspections": 1000,
+          "expected_cost": 44903.26839212831,
+          "realized_cost": 41557,
+          "failures_caught": 61,
+          "failures": 142,
+          "false_alarms": 939
+        },
+        {
+          "capacity": 1500,
+          "inspections": 1500,
+          "expected_cost": 43354.853731870455,
+          "realized_cost": 39968,
+          "failures_caught": 79,
+          "failures": 142,
+          "false_alarms": 1421
+        },
+        {
+          "capacity": 2000,
+          "inspections": 2000,
+          "expected_cost": 42569.83966659258,
+          "realized_cost": 37470,
+          "failures_caught": 97,
+          "failures": 142,
+          "false_alarms": 1903
+        },
+        {
+          "capacity": 3000,
+          "inspections": 2498,
+          "expected_cost": 42326.26011397829,
+          "realized_cost": 36867,
+          "failures_caught": 111,
+          "failures": 142,
+          "false_alarms": 2387
+        },
+        {
+          "capacity": 5045,
+          "inspections": 2498,
+          "expected_cost": 42326.26011397829,
+          "realized_cost": 36867,
+          "failures_caught": 111,
+          "failures": 142,
+          "false_alarms": 2387
+        }
+      ]
+    },
+    "threshold": 0.025118864315095822,
+    "bayes_inspections_test": 2498,
+    "test_vehicles": 5045,
+    "break_even_note": "inspect when 200 p1 + 300 p2 + 400 p3 + 500 p4 > expected check cost"
+  },
+  "literature": [
+    {
+      "source": "Dimidov et al. 2026, CatBoost (best on test)",
+      "label_es": "Dimidov et al. 2026, CatBoost (el mejor en prueba)",
+      "test_cost": 36724
+    },
+    {
+      "source": "Dimidov et al. 2026, XGBoost (chosen on validation)",
+      "label_es": "Dimidov et al. 2026, XGBoost (elegido en validaci\u00f3n)",
+      "test_cost": 37733
+    },
+    {
+      "source": "Zhong and Wang 2024, Bi-LSTM (as cited by Dimidov et al.)",
+      "label_es": "Zhong y Wang 2024, Bi-LSTM",
+      "test_cost": 39123
+    },
+    {
+      "source": "Parton et al. 2024, GNN (as cited by Dimidov et al.)",
+      "label_es": "Parton et al. 2024, red de grafos",
+      "test_cost": 47612
+    },
+    {
+      "source": "Carpentier et al. 2024, XGBoost (as cited by Dimidov et al.)",
+      "label_es": "Carpentier et al. 2024, XGBoost",
+      "test_cost": 49671
+    }
+  ],
+  "literature_url": "https://arxiv.org/abs/2606.12486"
+}

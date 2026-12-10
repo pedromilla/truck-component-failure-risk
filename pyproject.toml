@@ -31,6 +31,7 @@ pipeline = [
     "scikit-survival==0.28.0",
     "xgboost==3.2.0",
     "lightgbm==4.7.0",
+    "kaleido==1.5.2",  # make figures (needs Chrome or Chromium)
 ]
 dev = [
     "pytest==9.2.0",
@@ -50,6 +51,9 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 [tool.ruff.lint.per-file-ignores]
 # File names next to their published SHA-256 do not fit in 100 characters.
 "src/fleethealth/ingest.py" = ["E501"]
+# Markdown tables and paragraphs in the app's plain-language texts.
+"src/fleethealth/guide.py" = ["E501"]
+"src/fleethealth/docs.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
