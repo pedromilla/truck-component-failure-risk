@@ -31,7 +31,7 @@ requirements: ## Export app requirements.txt from pyproject.toml
 data: ## Download/build raw and processed data
 	$(PY) -m $(PKG) data
 
-features: ## Build features (past information only)
+features: ## Features at cut points (readouts up to the cut only)
 	$(PY) -m $(PKG) features
 
 train: ## Train models and baselines

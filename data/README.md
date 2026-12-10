@@ -125,6 +125,40 @@ vehicle's last readout.
 Contracts live in `src/fleethealth/schemas.py` (pandera on Polars): unique ids, one readout per
 vehicle and time step, classes 0 to 4, repairs 0 or 1, specifications `Cat<n>`.
 
+### Features at a cut point (`make features`)
+
+A cut point is a readout taken as "the present". Every feature uses only the vehicle's readouts up
+to it (`src/fleethealth/features.py`; a test changes all later readouts and checks that the
+features do not move). Missing values are carried forward within the vehicle, since the
+variables are cumulative.
+
+| Group | Features (per variable) |
+|---|---|
+| 8 counters | last value; average rate (value / age); slope over the last 10 and 40 time units; acceleration (slope of the last 40 minus the 40 before, per unit) |
+| 6 histograms | total; mean and standard deviation of the normalized bin index (0 to 1); upper-tail share (top fifth of bins); mean bin and upper tail of the increments over the last 40 units |
+| History | age (`time_step`), readouts so far, time since the previous readout |
+| Specifications | `spec_0`…`spec_7` as integer codes (`Cat12` → 12) |
+
+87 model inputs in all. Look-backs that reach before the first readout are null (for example the
+acceleration needs 80 units of history); tree models use nulls as such.
+
+`processed/features_train.parquet`: 315,932 cut points of the 23,550 training vehicles: every
+readout of the 2,272 repaired vehicles (they carry the rare classes) and up to 10 random readouts
+of each censored vehicle. Targets: `duration` (time units from the cut to the repair or the end of
+the study), `event` (1 repaired), `window_class` (0 to 4, null when unknown) and `weight`
+(1 / cut points of the vehicle, so each vehicle weighs 1, as in validation and test). Known
+classes: 0: 233,148; 1: 12,503; 2: 6,179; 3: 3,200; 4: 3,858; unknown: 57,044.
+
+`processed/features_{validation,test}.parquet`: one row per vehicle at its last readout, with the
+published `window_class`.
+
+**The validation and test cut points are not uniform over readouts.** If the last readout had
+been drawn uniformly, class 1 (a 24-unit window) would be about three times as common as class 4
+(a 6-unit window): training readouts are about as dense in both (12,503 in class 1 and 3,858 in
+class 4). Validation has 16 vehicles in class 1 and 76 in class 4 (test: 26 and 60), so the
+organizers favored readouts close to the failure. Training weights reproduce a uniform cut;
+probabilities will be calibrated on validation (step 5.4) and test stays untouched until the end.
+
 ## Synthetic data and assumptions
 
 - No synthetic data; `app/demo.parquet` is the template's demo table until step 5.6.

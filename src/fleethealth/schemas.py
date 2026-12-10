@@ -65,3 +65,19 @@ def readouts_schema(features: list[str]) -> pap.DataFrameSchema:
         strict=True,
         ordered=True,
     )
+
+
+def features_schema(names: list[str]) -> pap.DataFrameSchema:
+    """Model table: one row per cut point; targets valid; no infinite feature values."""
+    finite = pap.Check(lambda data: data.lazyframe.select(pl.col(data.key).is_infinite().not_()))
+    cols = {
+        "vehicle_id": pap.Column(pl.Int32, pap.Check.ge(0)),
+        "time_step": pap.Column(pl.Float64, pap.Check.ge(0)),
+        "window_class": pap.Column(pl.Int8, pap.Check.isin([0, 1, 2, 3, 4]), nullable=True),
+    }
+    for name in names:
+        if name not in cols:
+            cols[name] = pap.Column(
+                None, [finite] if not name.startswith("spec_") else [], nullable=True
+            )
+    return pap.DataFrameSchema(cols, unique=["vehicle_id", "time_step"])

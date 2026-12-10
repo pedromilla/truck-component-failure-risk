@@ -61,9 +61,11 @@ def _not_implemented(stage: str) -> None:
     log.warning("stage '%s' is not implemented in the template", stage)
 
 
-def run_features() -> None:
-    """Build features using past information only."""
-    _not_implemented("features")
+def run_features() -> dict[str, object]:
+    """Per-vehicle features at cut points, from readouts up to the cut only (step 5.2)."""
+    from fleethealth import features
+
+    return features.run()
 
 
 def run_train() -> None:
