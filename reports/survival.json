@@ -1,0 +1,176 @@
+{
+  "config": {
+    "cox_penalizer": 0.01,
+    "logistic_c": 1.0,
+    "min_category_share": 0.01,
+    "seed": 42
+  },
+  "vehicles": 23550,
+  "repairs": 2272,
+  "weibull": {
+    "beta": 2.400008708813637,
+    "beta_lower": 2.3208208790755824,
+    "beta_upper": 2.479196538551691,
+    "eta": 695.0902819957189,
+    "eta_lower": 672.5146646137781,
+    "eta_upper": 717.6658993776597,
+    "median_life": 596.64874685833
+  },
+  "logrank": [
+    {
+      "spec": "Spec_7",
+      "categories": 9,
+      "vehicles": 23550,
+      "chi2": 425.33713168461657,
+      "p_value": 7.084589011614517e-87
+    },
+    {
+      "spec": "Spec_2",
+      "categories": 8,
+      "vehicles": 22817,
+      "chi2": 261.32040375046915,
+      "p_value": 1.0767192965918555e-52
+    },
+    {
+      "spec": "Spec_3",
+      "categories": 4,
+      "vehicles": 23550,
+      "chi2": 96.588306185446,
+      "p_value": 8.412917985066023e-21
+    },
+    {
+      "spec": "Spec_6",
+      "categories": 6,
+      "vehicles": 23305,
+      "chi2": 98.64483858573058,
+      "p_value": 1.020035837362993e-19
+    },
+    {
+      "spec": "Spec_1",
+      "categories": 16,
+      "vehicles": 22818,
+      "chi2": 113.50875617108613,
+      "p_value": 3.4080487534207975e-17
+    },
+    {
+      "spec": "Spec_0",
+      "categories": 2,
+      "vehicles": 23512,
+      "chi2": 64.99998528792011,
+      "p_value": 7.489862947127226e-16
+    },
+    {
+      "spec": "Spec_4",
+      "categories": 2,
+      "vehicles": 23550,
+      "chi2": 47.60566420538024,
+      "p_value": 5.211768038383757e-12
+    },
+    {
+      "spec": "Spec_5",
+      "categories": 4,
+      "vehicles": 23488,
+      "chi2": 4.3272363291721705,
+      "p_value": 0.22822784467273535
+    }
+  ],
+  "cox": {
+    "concordance": 0.6719433708246813,
+    "ph": {
+      "covariates": 76,
+      "violations_p_lt_0_01": 5
+    },
+    "top": [
+      {
+        "covariate": "spec_7_cat4",
+        "hr": 2.606775163886396,
+        "lower": 2.2702176169380532,
+        "upper": 2.993227038833417
+      },
+      {
+        "covariate": "n_readouts",
+        "hr": 0.6798754522767682,
+        "lower": 0.6246429841009362,
+        "upper": 0.7399917110633041
+      },
+      {
+        "covariate": "spec_7_cat7",
+        "hr": 1.9307577231839346,
+        "lower": 1.6045868740565283,
+        "upper": 2.3232306370612146
+      },
+      {
+        "covariate": "spec_7_cat6",
+        "hr": 2.0847563817779715,
+        "lower": 1.6310510053474727,
+        "upper": 2.6646678473663554
+      },
+      {
+        "covariate": "time_step",
+        "hr": 0.8183911517775733,
+        "lower": 0.7568658714041185,
+        "upper": 0.8849177940409619
+      },
+      {
+        "covariate": "spec_4_cat1",
+        "hr": 1.838834834669243,
+        "lower": 1.3900597244295445,
+        "upper": 2.4324951581348
+      },
+      {
+        "covariate": "spec_6_cat1",
+        "hr": 1.241105635183322,
+        "lower": 1.1095807749735778,
+        "upper": 1.388220878034298
+      },
+      {
+        "covariate": "spec_1_cat4",
+        "hr": 1.4689742567483743,
+        "lower": 1.1121212935691371,
+        "upper": 1.9403327491951217
+      },
+      {
+        "covariate": "h167_mean",
+        "hr": 1.126046884780823,
+        "lower": 1.026719561445921,
+        "upper": 1.2349833726153103
+      },
+      {
+        "covariate": "666_0_rate",
+        "hr": 1.1113289026121094,
+        "lower": 1.0195881060666074,
+        "upper": 1.2113243793571205
+      }
+    ]
+  },
+  "validation": {
+    "vehicles": 5046,
+    "models": {
+      "Fleet Weibull (age only)": {
+        "auc_imminent": 0.4303701928836708,
+        "ap_imminent": 0.02179635533090866,
+        "challenge_cost": 64345,
+        "alarms": 2056
+      },
+      "Logistic on the last readout": {
+        "auc_imminent": 0.6338729483646819,
+        "ap_imminent": 0.04056368207073706,
+        "challenge_cost": 41878,
+        "alarms": 3559
+      },
+      "Landmark Cox PH": {
+        "auc_imminent": 0.7029381813825327,
+        "ap_imminent": 0.05602738114431028,
+        "challenge_cost": 35637,
+        "alarms": 2243
+      }
+    },
+    "reference": {
+      "always_0": 57400,
+      "always_1": 76570,
+      "always_2": 68192,
+      "always_3": 59616,
+      "always_4": 49566
+    }
+  }
+}

@@ -68,9 +68,11 @@ def run_features() -> dict[str, object]:
     return features.run()
 
 
-def run_train() -> None:
-    """Train models and baselines."""
-    _not_implemented("train")
+def run_train() -> dict[str, object]:
+    """Survival analysis and baselines (step 5.3)."""
+    from fleethealth import survival
+
+    return survival.run()
 
 
 def run_evaluate() -> None:

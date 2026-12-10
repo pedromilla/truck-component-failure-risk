@@ -13,7 +13,7 @@ requires-python = ">=3.11,<3.13"
 # Runtime deps: only what the Streamlit app needs (exported to requirements.txt).
 dependencies = [
     "numpy==2.4.6",
-    "pandas==3.1.2",
+    "pandas==2.3.3",  # lifelines 0.30 needs pandas < 3
     "pyarrow==26.0.1",
     "pandera==0.36.0",
     "plotly==7.2.0",
@@ -25,6 +25,9 @@ dependencies = [
 # Offline pipeline deps (download, features, training). Never installed by the app.
 pipeline = [
     "truststore==0.10.5",
+    "lifelines==0.30.3",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
 ]
 dev = [
     "pytest==9.2.0",

@@ -34,7 +34,7 @@ data: ## Download/build raw and processed data
 features: ## Features at cut points (readouts up to the cut only)
 	$(PY) -m $(PKG) features
 
-train: ## Train models and baselines
+train: ## Survival analysis (KM, Weibull, Cox) and baselines
 	$(PY) -m $(PKG) train
 
 evaluate: ## Evaluate vs baseline and write app artifacts to data/app/
