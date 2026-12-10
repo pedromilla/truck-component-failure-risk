@@ -182,6 +182,15 @@ covariate to the Cox log hazard (coefficient x standardized value, the exact SHA
 linear model). `processed/shap_lightgbm.parquet`: TreeSHAP contributions of LightGBM to the
 log-odds of class 4 versus class 0, with `base`. Summary: [`reports/models.md`](../reports/models.md).
 
+### Decision outputs (`make evaluate`)
+
+`processed/decision_threshold_curve.parquet`: for the Cox and logistic models, validation and
+test, and each `threshold` on P(failure within 48 time units): `inspections`, `expected_cost`
+(from the calibrated probabilities), `realized_cost` (challenge cost with the labels),
+`failures_caught`, `failures` and `false_alarms`.
+`processed/decision_capacity_curve.parquet`: the same per workshop `capacity` (at most k
+inspections, highest expected saving first). Summary: [`reports/decision.md`](../reports/decision.md).
+
 ## Synthetic data and assumptions
 
 - No synthetic data; `app/demo.parquet` is the template's demo table until step 5.6.

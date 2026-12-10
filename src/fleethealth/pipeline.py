@@ -71,7 +71,9 @@ def run_train() -> dict[str, object]:
 
 
 def run_evaluate() -> dict[str, object]:
-    """Models with GroupKFold, calibration on validation and the final test (step 5.4)."""
-    from fleethealth import models
+    """Models with GroupKFold, calibration and the final test (5.4), then the decision (5.5)."""
+    from fleethealth import decision, models
 
-    return models.run()
+    metrics = models.run()
+    metrics["decision"] = decision.run()
+    return metrics

@@ -1,0 +1,283 @@
+{
+  "model": "cox",
+  "rules": {
+    "validation": {
+      "never_inspect": {
+        "inspections": 0,
+        "expected_cost": 57399.994809266245,
+        "realized_cost": 57400,
+        "failures_caught": 0,
+        "failures": 136,
+        "false_alarms": 0
+      },
+      "bayes": {
+        "inspections": 2660,
+        "expected_cost": 42527.63830307464,
+        "realized_cost": 36060,
+        "failures_caught": 110,
+        "failures": 136,
+        "false_alarms": 2550
+      },
+      "threshold": {
+        "inspections": 2254,
+        "expected_cost": 42676.9232336516,
+        "realized_cost": 34128,
+        "failures_caught": 105,
+        "failures": 136,
+        "false_alarms": 2149
+      }
+    },
+    "test": {
+      "never_inspect": {
+        "inspections": 0,
+        "expected_cost": 57127.552361527676,
+        "realized_cost": 56100,
+        "failures_caught": 0,
+        "failures": 142,
+        "false_alarms": 0
+      },
+      "bayes": {
+        "inspections": 2498,
+        "expected_cost": 42326.26011397829,
+        "realized_cost": 36867,
+        "failures_caught": 111,
+        "failures": 142,
+        "false_alarms": 2387
+      },
+      "threshold": {
+        "inspections": 2123,
+        "expected_cost": 42462.28845744642,
+        "realized_cost": 37680,
+        "failures_caught": 99,
+        "failures": 142,
+        "false_alarms": 2024
+      }
+    }
+  },
+  "capacity": {
+    "validation": [
+      {
+        "capacity": 0,
+        "inspections": 0,
+        "expected_cost": 57399.994809266245,
+        "realized_cost": 57400,
+        "failures_caught": 0,
+        "failures": 136,
+        "false_alarms": 0
+      },
+      {
+        "capacity": 50,
+        "inspections": 50,
+        "expected_cost": 54397.2969007084,
+        "realized_cost": 56880,
+        "failures_caught": 2,
+        "failures": 136,
+        "false_alarms": 48
+      },
+      {
+        "capacity": 100,
+        "inspections": 100,
+        "expected_cost": 53122.61952358289,
+        "realized_cost": 55353,
+        "failures_caught": 7,
+        "failures": 136,
+        "false_alarms": 93
+      },
+      {
+        "capacity": 200,
+        "inspections": 200,
+        "expected_cost": 51434.84328090453,
+        "realized_cost": 51883,
+        "failures_caught": 17,
+        "failures": 136,
+        "false_alarms": 183
+      },
+      {
+        "capacity": 300,
+        "inspections": 300,
+        "expected_cost": 50194.24318221459,
+        "realized_cost": 51567,
+        "failures_caught": 20,
+        "failures": 136,
+        "false_alarms": 280
+      },
+      {
+        "capacity": 500,
+        "inspections": 500,
+        "expected_cost": 48315.01289603299,
+        "realized_cost": 47970,
+        "failures_caught": 32,
+        "failures": 136,
+        "false_alarms": 468
+      },
+      {
+        "capacity": 750,
+        "inspections": 750,
+        "expected_cost": 46637.66215087993,
+        "realized_cost": 42732,
+        "failures_caught": 48,
+        "failures": 136,
+        "false_alarms": 702
+      },
+      {
+        "capacity": 1000,
+        "inspections": 1000,
+        "expected_cost": 45425.68045934069,
+        "realized_cost": 40562,
+        "failures_caught": 60,
+        "failures": 136,
+        "false_alarms": 940
+      },
+      {
+        "capacity": 1500,
+        "inspections": 1500,
+        "expected_cost": 43825.07446243824,
+        "realized_cost": 37951,
+        "failures_caught": 78,
+        "failures": 136,
+        "false_alarms": 1422
+      },
+      {
+        "capacity": 2000,
+        "inspections": 2000,
+        "expected_cost": 42931.2219879562,
+        "realized_cost": 35743,
+        "failures_caught": 95,
+        "failures": 136,
+        "false_alarms": 1905
+      },
+      {
+        "capacity": 3000,
+        "inspections": 2660,
+        "expected_cost": 42527.63830307464,
+        "realized_cost": 36060,
+        "failures_caught": 110,
+        "failures": 136,
+        "false_alarms": 2550
+      },
+      {
+        "capacity": 5045,
+        "inspections": 2660,
+        "expected_cost": 42527.63830307464,
+        "realized_cost": 36060,
+        "failures_caught": 110,
+        "failures": 136,
+        "false_alarms": 2550
+      }
+    ],
+    "test": [
+      {
+        "capacity": 0,
+        "inspections": 0,
+        "expected_cost": 57127.552361527676,
+        "realized_cost": 56100,
+        "failures_caught": 0,
+        "failures": 142,
+        "false_alarms": 0
+      },
+      {
+        "capacity": 50,
+        "inspections": 50,
+        "expected_cost": 54573.05321123717,
+        "realized_cost": 55184,
+        "failures_caught": 4,
+        "failures": 142,
+        "false_alarms": 46
+      },
+      {
+        "capacity": 100,
+        "inspections": 100,
+        "expected_cost": 53153.133559429196,
+        "realized_cost": 52946,
+        "failures_caught": 11,
+        "failures": 142,
+        "false_alarms": 89
+      },
+      {
+        "capacity": 200,
+        "inspections": 200,
+        "expected_cost": 51265.214992712834,
+        "realized_cost": 51503,
+        "failures_caught": 16,
+        "failures": 142,
+        "false_alarms": 184
+      },
+      {
+        "capacity": 300,
+        "inspections": 300,
+        "expected_cost": 49932.65407523656,
+        "realized_cost": 49772,
+        "failures_caught": 24,
+        "failures": 142,
+        "false_alarms": 276
+      },
+      {
+        "capacity": 500,
+        "inspections": 500,
+        "expected_cost": 47914.213881418844,
+        "realized_cost": 47310,
+        "failures_caught": 36,
+        "failures": 142,
+        "false_alarms": 464
+      },
+      {
+        "capacity": 750,
+        "inspections": 750,
+        "expected_cost": 46144.23276846791,
+        "realized_cost": 43218,
+        "failures_caught": 51,
+        "failures": 142,
+        "false_alarms": 699
+      },
+      {
+        "capacity": 1000,
+        "inspections": 1000,
+        "expected_cost": 44903.26839212831,
+        "realized_cost": 41557,
+        "failures_caught": 61,
+        "failures": 142,
+        "false_alarms": 939
+      },
+      {
+        "capacity": 1500,
+        "inspections": 1500,
+        "expected_cost": 43354.853731870455,
+        "realized_cost": 39968,
+        "failures_caught": 79,
+        "failures": 142,
+        "false_alarms": 1421
+      },
+      {
+        "capacity": 2000,
+        "inspections": 2000,
+        "expected_cost": 42569.83966659258,
+        "realized_cost": 37470,
+        "failures_caught": 97,
+        "failures": 142,
+        "false_alarms": 1903
+      },
+      {
+        "capacity": 3000,
+        "inspections": 2498,
+        "expected_cost": 42326.26011397829,
+        "realized_cost": 36867,
+        "failures_caught": 111,
+        "failures": 142,
+        "false_alarms": 2387
+      },
+      {
+        "capacity": 5045,
+        "inspections": 2498,
+        "expected_cost": 42326.26011397829,
+        "realized_cost": 36867,
+        "failures_caught": 111,
+        "failures": 142,
+        "false_alarms": 2387
+      }
+    ]
+  },
+  "threshold": 0.025118864315095822,
+  "bayes_inspections_test": 2498,
+  "test_vehicles": 5045,
+  "break_even_note": "inspect when 200 p1 + 300 p2 + 400 p3 + 500 p4 > expected check cost"
+}
