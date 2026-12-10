@@ -347,6 +347,10 @@ def report(m: dict) -> str:
             for r in m["cox"]["top"]
         ],
         "",
+        "Variables are anonymized, so these are patterns, not causes. Age and readouts so far "
+        "lower the hazard *from the cut* even though the fleet Weibull shows wear-out: usage "
+        "counters already carry part of the wear, and time is measured from the cut point.",
+        "",
         f"## Validation ({m['validation']['vehicles']:,} vehicles at their last readout)",
         "",
         "Each vehicle gets the class with the lowest expected challenge cost.",

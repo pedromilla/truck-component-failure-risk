@@ -159,6 +159,16 @@ class 4). Validation has 16 vehicles in class 1 and 76 in class 4 (test: 26 and 
 organizers favored readouts close to the failure. Training weights reproduce a uniform cut;
 probabilities will be calibrated on validation (step 5.4) and test stays untouched until the end.
 
+### Survival outputs (`make train`)
+
+`processed/km_curves.parquet`: Kaplan-Meier survival of time to repair on a grid of 5 time units
+(`t`, `survival`, `lower`, `upper`) for the fleet and for each specification category with 200+
+vehicles (`spec`, `category`, `vehicles`, `repairs`).
+`processed/predictions_validation_baselines.parquet`: for each validation vehicle, the five
+window-class probabilities of the fleet Weibull (`weibull_p0`…`weibull_p4`), the logistic
+regression (`logistic_p*`) and the landmark Cox model (`cox_p*`). Summary:
+[`reports/survival.md`](../reports/survival.md).
+
 ## Synthetic data and assumptions
 
 - No synthetic data; `app/demo.parquet` is the template's demo table until step 5.6.

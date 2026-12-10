@@ -39,6 +39,8 @@ Ten covariates with the largest |z| (per standard deviation; specification categ
 | `h167_mean` | 1.13 | 1.03-1.23 |
 | `666_0_rate` | 1.11 | 1.02-1.21 |
 
+Variables are anonymized, so these are patterns, not causes. Age and readouts so far lower the hazard *from the cut* even though the fleet Weibull shows wear-out: usage counters already carry part of the wear, and time is measured from the cut point.
+
 ## Validation (5,046 vehicles at their last readout)
 
 Each vehicle gets the class with the lowest expected challenge cost.
