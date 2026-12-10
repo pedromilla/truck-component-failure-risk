@@ -1,0 +1,132 @@
+# Data
+
+## Layout
+
+| Folder | In git | Content |
+|---|---|---|
+| `raw/` | no | The 11 dataset files as downloaded (about 1.6 GB), each checked against its SHA-256. |
+| `interim/` | no | Intermediate tables. |
+| `processed/` | no | Parquet tables that pass the data contracts (`make data`). |
+| `app/` | **yes** (< 5 MB total) | Precomputed artifacts the app reads (step 5.6). |
+
+## Source and license
+
+| Dataset | Source | License |
+|---|---|---|
+| SCANIA Component X Dataset: A Real-World Multivariate Time Series Dataset for Predictive Maintenance, version 3 | Swedish National Data Service (SND), <https://researchdata.se/en/catalogue/dataset/2024-34>, DOI [10.5878/bnh5-ka77](https://doi.org/10.5878/bnh5-ka77) | CC BY 4.0 |
+
+Described in Z. Kharazian, T. Lindgren, S. Magnússon, O. Steinert and O. Andersson Reyna,
+"SCANIA Component X dataset: a real-world multivariate time series dataset for predictive
+maintenance", *Scientific Data* 12:493 (2025), <https://doi.org/10.1038/s41597-025-04802-6>
+(CC BY 4.0). The paper cites the dataset as DOI 10.5878/jvb5-d390, an earlier version.
+
+### Files and checksums
+
+Pinned in `src/fleethealth/ingest.py` (SHA-256 published on researchdata.se); `make data` fails
+on a mismatch.
+
+| File | Size | SHA-256 |
+|---|--:|---|
+| `train_operational_readouts.csv` | 1.14 GiB | `e01cb0bd87dfab4c9dbad215d51d81282fc0d413be96d6f819ea872fb7a3c715` |
+| `train_tte.csv` | 337 KiB | `d8c2379ed7c95a575dd869730b2b3b96d660317f49e57de300518ff3b08d53a5` |
+| `train_specifications.csv` | 1.03 MiB | `47cc9a67aee19d5e2ee8620fe8e467490b2125bacc7787ce781ce9f3c1f0c38f` |
+| `validation_operational_readouts.csv` | 206 MiB | `1e1597eec866588c2ad95eb923555ad719c64b3697d9140f9cec6809349809af` |
+| `validation_labels.csv` | 38 KiB | `ad876c95c3696f4cfca2d76212ad6bb3cac6b2d2950a4aeaf218ee8b1548d08c` |
+| `validation_specifications.csv` | 226 KiB | `a31e832846538dd7a1829108b69420d9377dcd05d6446d8ac1270a974fc58ae2` |
+| `test_operational_readouts.csv` | 205 MiB | `81f2709cd339e0ff561f5fd3188d7f431680e32400bd788814880d7759615ba1` |
+| `test_labels.csv` | 38 KiB | `60f923051d4ba1bef4c81166cf9e8ca01daf3b7a29c73016c6f48a23dcfa0223` |
+| `test_specifications.csv` | 226 KiB | `40ac8a111f6d5b416107ec1786f639766ecf1293a1c9c0c0dbf24f14c1c5d0e7` |
+| `2024_IDA_challenge_v2.pdf` | 226 KiB | `b4261fe713811c9f3c02fe95d01b56f756c181ebec7b1277df36f7fdaeffb87f` |
+| `Scania_Component_X.pdf` | 3.13 MiB | `b8450509bc4b11c6a47a70e56cc37b4aaf1a40e6ebcaeef67477c79691123610` |
+
+## Attribution
+
+Data: Scania CV AB and Stockholm University, SCANIA Component X Dataset (SND, CC BY 4.0). Cost
+matrix and class windows: IDA 2024 Industrial Challenge (T. Lindgren, CC BY 4.0). This project
+converts the CSV files to Parquet and adds window classes for training readouts (below); it does
+not change any value.
+
+## What the data is (and is not)
+
+- **One anonymized engine component (Component X)** on Scania trucks in heavy-duty use; 70 / 15 /
+  15 % of vehicles at random in train, validation and test.
+- **Anonymized and perturbed by the authors:** variable names hidden, values scaled, repair and
+  readout frequencies modified, times relative to the start of operation (in anonymous "time
+  units"). Patterns are meaningful; physical units and absolute rates are not.
+- **Train** has each vehicle's full sequence of readouts and its time to event; **validation and
+  test** stop at a randomly chosen readout (the present, for a model in service) and give the
+  class of that last readout.
+
+Counts after `make data` (they match the dataset paper):
+
+| Split | Readouts | Vehicles | Labels |
+|---|--:|--:|---|
+| Train | 1,122,452 | 23,550 | 2,272 repaired (9.6 %), 21,278 censored |
+| Validation | 196,227 | 5,046 | class 0: 4,910; 1: 16; 2: 14; 3: 30; 4: 76 |
+| Test | 198,140 | 5,045 | class 0: 4,903; 1: 26; 2: 15; 3: 41; 4: 60 |
+
+Missing values are at most 0.86 % of any column; no value is negative. A training vehicle has a
+median of 43 readouts (5 to 303).
+
+## Window classes and cost (IDA 2024 challenge)
+
+The class of a readout is the time window before the failure (repair) of Component X:
+
+| Class | Time units before failure |
+|--:|---|
+| 0 | more than 48 (or no failure) |
+| 1 | 48 to 24 |
+| 2 | 24 to 12 |
+| 3 | 12 to 6 |
+| 4 | 6 to 0 |
+
+The challenge evaluates one prediction per vehicle (its last readout) with this cost matrix,
+defined by Scania's experts; `src/fleethealth/costs.py` copies it:
+
+| Actual \ Predicted | 0 | 1 | 2 | 3 | 4 |
+|---|--:|--:|--:|--:|--:|
+| 0 | 0 | 7 | 8 | 9 | 10 |
+| 1 | 200 | 0 | 7 | 8 | 9 |
+| 2 | 300 | 200 | 0 | 7 | 8 |
+| 3 | 400 | 300 | 200 | 0 | 7 |
+| 4 | 500 | 400 | 300 | 200 | 0 |
+
+Above the diagonal (an alarm too early or without failure) is an unnecessary workshop check;
+below it (a failure missed or flagged too late) is a breakdown or a replanned transport mission.
+
+**Assumptions made here** (`costs.readout_class`): the challenge does not say which side of each
+edge is closed, so a window includes its upper edge (6 belongs to class 4, 12 to class 3, …).
+Training readouts of censored vehicles are class 0 when more than 48 units remain to the end of
+the study and unknown otherwise, since the component may fail right after the study ends:
+203,137 of the 1,122,452 training readouts are unknown, 893,575 are class 0 and 25,740 fall in
+classes 1 to 4.
+
+## Data dictionary
+
+`processed/{train,validation,test}_readouts.parquet`: one row per vehicle and readout, sorted.
+
+| Column | Type | Description |
+|---|---|---|
+| `vehicle_id` | int | Anonymous vehicle id, shared by all files of a split. |
+| `time_step` | float | Time units since the start of operation with Component X. |
+| `171_0`, `666_0`, `427_0`, `837_0`, `309_0`, `835_0`, `370_0`, `100_0` | float | Eight numerical counters, mostly cumulative. |
+| `167_0`…`167_9`, `272_0`…`272_9`, `291_0`…`291_10`, `158_0`…`158_9`, `459_0`…`459_19`, `397_0`…`397_35` | float | Six histograms (10, 10, 11, 10, 20 and 36 bins): each bin accumulates a quantity under a range of conditions, open-ended at both ends. |
+
+`processed/train_tte.parquet`: `vehicle_id`, `length_of_study_time_step` (float, time units
+observed) and `in_study_repair` (1 if Component X was repaired, for the first time, at that time;
+0 if not repaired during the study: censored).
+
+`processed/{split}_specs.parquet`: `vehicle_id` and `Spec_0`…`Spec_7`, anonymized categorical
+specifications (engine type, wheel configuration and others) with values `Cat0`, `Cat1`, ….
+
+`processed/{validation,test}_labels.parquet`: `vehicle_id` and `class_label` (0 to 4) of the
+vehicle's last readout.
+
+Contracts live in `src/fleethealth/schemas.py` (pandera on Polars): unique ids, one readout per
+vehicle and time step, classes 0 to 4, repairs 0 or 1, specifications `Cat<n>`.
+
+## Synthetic data and assumptions
+
+- No synthetic data; `app/demo.parquet` is the template's demo table until step 5.6.
+- The test labels are public: test is kept for the final evaluation only; model choices use
+  cross-validation on train and the validation set.
