@@ -1,6 +1,6 @@
 # FleetHealth — which trucks to inspect before an engine component fails
 
-[![CI](https://github.com/[GITHUB_USER]/truck-component-failure-risk/actions/workflows/ci.yml/badge.svg)](https://github.com/[GITHUB_USER]/truck-component-failure-risk/actions/workflows/ci.yml)
+[![CI](https://github.com/pedromilla/truck-component-failure-risk/actions/workflows/ci.yml/badge.svg)](https://github.com/pedromilla/truck-component-failure-risk/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-0E5A5C)
 ![License: MIT](https://img.shields.io/badge/license-MIT-A4521B)
 
@@ -36,7 +36,7 @@
 
 - **App (Streamlit Community Cloud):** [DEMO_URL_P02]
 - **Static backup (Quarto report on GitHub Pages):**
-  https://[GITHUB_USER].github.io/truck-component-failure-risk/
+  https://pedromilla.github.io/truck-component-failure-risk/
 
 Both read precomputed results from `data/app/` and never train; the interface is in Spanish.
 Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
@@ -177,4 +177,4 @@ own data:
 - Cost-sensitive training (the challenge cost as the loss) and conformal intervals.
 - An stlite calculator of the decision rule.
 
-Code under the [MIT License](LICENSE) © [NOMBRE_APELLIDO]. Data keeps its original license.
+Code under the [MIT License](LICENSE) © Pedro Milla. Data keeps its original license.

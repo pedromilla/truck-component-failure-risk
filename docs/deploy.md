@@ -7,7 +7,7 @@ está en español.
 
 1. Entra a <https://share.streamlit.io> con la cuenta de GitHub dueña del repositorio.
 2. **Create app** → **Deploy a public app from GitHub**:
-   - Repository: `[GITHUB_USER]/truck-component-failure-risk`, branch `main`.
+   - Repository: `pedromilla/truck-component-failure-risk`, branch `main`.
    - Main file path: `app/streamlit_app.py`.
    - App URL: un subdominio corto, por ejemplo `fleethealth`.
    - **Advanced settings** → Python **3.12**. No se necesitan secretos.
@@ -18,10 +18,10 @@ está en español.
 ## 2. GitHub Pages (respaldo estático con Quarto)
 
 1. **Settings** → **Pages** → Source: **GitHub Actions**. Con `gh`:
-   `gh api -X POST repos/[GITHUB_USER]/truck-component-failure-risk/pages -f build_type=workflow`.
+   `gh api -X POST repos/pedromilla/truck-component-failure-risk/pages -f build_type=workflow`.
 2. **Actions** → **Pages (static Quarto report)** → **Run workflow** (también corre en cada push
    a `main` que cambie `data/app/`, el paquete o el script del reporte).
-3. Abre `https://[GITHUB_USER].github.io/truck-component-failure-risk/`.
+3. Abre `https://pedromilla.github.io/truck-component-failure-risk/`.
 
 En local: `python scripts/build_report.py`, luego `quarto render report` y sirve
 `report/_site` con `python -m http.server -d report/_site`.

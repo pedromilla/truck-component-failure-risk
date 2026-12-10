@@ -1,6 +1,6 @@
 # FleetHealth — qué camiones revisar antes de que falle un componente del motor
 
-[![CI](https://github.com/[GITHUB_USER]/truck-component-failure-risk/actions/workflows/ci.yml/badge.svg)](https://github.com/[GITHUB_USER]/truck-component-failure-risk/actions/workflows/ci.yml)
+[![CI](https://github.com/pedromilla/truck-component-failure-risk/actions/workflows/ci.yml/badge.svg)](https://github.com/pedromilla/truck-component-failure-risk/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-0E5A5C)
 ![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-A4521B)
 
@@ -48,7 +48,7 @@ revisar. El mejor resultado publicado en el mismo conjunto, con la misma tabla d
 
 - **App (Streamlit Community Cloud):** [DEMO_URL_P02]
 - **Respaldo estático (reporte Quarto en GitHub Pages):**
-  https://[GITHUB_USER].github.io/truck-component-failure-risk/
+  https://pedromilla.github.io/truck-component-failure-risk/
 
 Ambos leen resultados precalculados de `data/app/` y nunca entrenan. Pasos de despliegue:
 [`docs/deploy.md`](docs/deploy.md).
@@ -193,5 +193,5 @@ causa física. Con datos propios de una flota:
 - Entrenar con el costo del desafío como pérdida e intervalos conformales.
 - Una calculadora de la regla de decisión en stlite.
 
-Código bajo [licencia MIT](LICENSE) © [NOMBRE_APELLIDO]. Los datos conservan su licencia
+Código bajo [licencia MIT](LICENSE) © Pedro Milla. Los datos conservan su licencia
 original.
