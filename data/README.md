@@ -169,6 +169,19 @@ window-class probabilities of the fleet Weibull (`weibull_p0`…`weibull_p4`), t
 regression (`logistic_p*`) and the landmark Cox model (`cox_p*`). Summary:
 [`reports/survival.md`](../reports/survival.md).
 
+### Model outputs (`make evaluate`)
+
+`processed/predictions_{validation,test}.parquet`: per vehicle, `window_class` and the five
+calibrated class probabilities of each model (`{model}_p0`…`{model}_p4`, models `lightgbm`,
+`xgboost_aft`, `rsf`, `cox`, `logistic`, `weibull`). Calibration is a prior shift (one bias per
+class on the log-probabilities) fitted on validation, because validation and test cut vehicles
+closer to the failure than the training cut points.
+
+`processed/cox_contributions.parquet`: per validation and test vehicle, the contribution of each
+covariate to the Cox log hazard (coefficient x standardized value, the exact SHAP value of a
+linear model). `processed/shap_lightgbm.parquet`: TreeSHAP contributions of LightGBM to the
+log-odds of class 4 versus class 0, with `base`. Summary: [`reports/models.md`](../reports/models.md).
+
 ## Synthetic data and assumptions
 
 - No synthetic data; `app/demo.parquet` is the template's demo table until step 5.6.

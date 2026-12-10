@@ -56,11 +56,6 @@ def run_data() -> dict[str, object]:
     return ingest.run()
 
 
-def _not_implemented(stage: str) -> None:
-    """Log that a stage still has to be implemented in the project."""
-    log.warning("stage '%s' is not implemented in the template", stage)
-
-
 def run_features() -> dict[str, object]:
     """Per-vehicle features at cut points, from readouts up to the cut only (step 5.2)."""
     from fleethealth import features
@@ -75,6 +70,8 @@ def run_train() -> dict[str, object]:
     return survival.run()
 
 
-def run_evaluate() -> None:
-    """Evaluate models against the baseline and write app artifacts."""
-    _not_implemented("evaluate")
+def run_evaluate() -> dict[str, object]:
+    """Models with GroupKFold, calibration on validation and the final test (step 5.4)."""
+    from fleethealth import models
+
+    return models.run()

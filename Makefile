@@ -37,7 +37,7 @@ features: ## Features at cut points (readouts up to the cut only)
 train: ## Survival analysis (KM, Weibull, Cox) and baselines
 	$(PY) -m $(PKG) train
 
-evaluate: ## Evaluate vs baseline and write app artifacts to data/app/
+evaluate: ## Models (GroupKFold), calibration on validation, final test
 	$(PY) -m $(PKG) evaluate
 
 app: ## Run the Streamlit app locally
