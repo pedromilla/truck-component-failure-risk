@@ -46,7 +46,7 @@ revisar. El mejor resultado publicado en el mismo conjunto, con la misma tabla d
 
 ## Demo en vivo
 
-- **App (Streamlit Community Cloud):** [DEMO_URL_P02]
+- **App (Streamlit Community Cloud):** https://fleethealth.streamlit.app/
 - **Respaldo estático (reporte Quarto en GitHub Pages):**
   https://pedromilla.github.io/truck-component-failure-risk/
 

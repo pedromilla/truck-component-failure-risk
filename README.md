@@ -34,7 +34,7 @@
 
 ## Live demo
 
-- **App (Streamlit Community Cloud):** [DEMO_URL_P02]
+- **App (Streamlit Community Cloud):** https://fleethealth.streamlit.app/
 - **Static backup (Quarto report on GitHub Pages):**
   https://pedromilla.github.io/truck-component-failure-risk/
 
