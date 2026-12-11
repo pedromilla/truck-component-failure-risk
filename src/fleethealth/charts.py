@@ -109,15 +109,30 @@ def km_figure(km: pl.DataFrame, weibull: dict, spec: str = "fleet") -> go.Figure
             .agg(pl.col("vehicles").first())
             .sort("vehicles", descending=True)
         )
+        # The largest categories get their own hue (copper stays for the fleet Weibull); the rest
+        # fold into one gray "other" entry instead of repeating hues.
+        named = CHART[1:4]
+        rest = cats.height - len(named)
         for i, (cat, n) in enumerate(cats.iter_rows()):
             c = part.filter(pl.col("category") == cat).sort("t")
+            label = f"{cat} ({n:,} camiones)".replace(",", ".")
+            other = i >= len(named)
             fig.add_trace(
                 go.Scatter(
                     x=c["t"].to_numpy(),
                     y=c["survival"].to_numpy(),
                     mode="lines",
-                    line={"shape": "hv", "color": (CHART * 4)[i], "width": 2},
-                    name=f"{cat} ({n:,} camiones)".replace(",", "."),
+                    line={
+                        "shape": "hv",
+                        "color": CONTEXT_GRAY if other else named[i],
+                        "width": 1.2 if other else 2,
+                    },
+                    name=f"Otras {rest} categorías" if other else label,
+                    legendgroup="other" if other else cat,
+                    showlegend=not other or i == len(named),
+                    hovertemplate=(
+                        f"{label}<br>Edad %{{x}}: %{{y:.0%}} sin reparación<extra></extra>"
+                    ),
                 )
             )
     beta, eta = weibull["beta"], weibull["eta"]
@@ -297,8 +312,10 @@ def waterfall_figure(contrib: pl.DataFrame, vehicle_id: int) -> go.Figure:
             "title": "Aporte al riesgo (escala log)",
             "range": [min(xs.min(), total, 0) - 0.08 * span, max(xs.max(), total, 0) + 0.3 * span],
         },
-        yaxis={"automargin": True, "autorange": "reversed"},
-        height=540,
+        # No row grid: a line between a label's two lines would split it.
+        yaxis={"automargin": True, "autorange": "reversed", "showgrid": False},
+        # 46 px a row: labels wrap to two lines and must not touch the next row's.
+        height=46 * (len(labels) + 1) + 110,
         margin={"b": 70},
         showlegend=False,
     )

@@ -6,6 +6,7 @@ python scripts/build_report.py && quarto render report
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import polars as pl
@@ -16,14 +17,27 @@ from fleethealth.fmt import num, pct
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "app"
 OUT = ROOT / "report"
-STYLE = """/* Palette D (Petrol & Copper), as in the app and the portfolio */
-body { font-family: "Fira Sans", "Segoe UI", Roboto, Arial, sans-serif; color: #102A2B;
-       background: #F2F5F4; }
-h1, h2, h3, .title { font-family: "Fira Sans Extra Condensed", "Roboto Condensed",
-                     "Arial Narrow", sans-serif; color: #0E4A4C; }
+# The app's own font files, copied next to the report: readers see the same type as in the app
+# (charts included) without a request to a font service.
+FONTS = ROOT / "app" / "static"
+FONT_FACES = "".join(
+    f'@font-face {{ font-family: "Fira Sans Extra Condensed"; font-weight: {w}; '
+    f'font-display: swap;\n  src: url("fonts/fira-sans-extra-condensed-latin-{w}-normal.woff2") '
+    'format("woff2"); }\n'
+    for w in (400, 500, 600, 700)
+)
+STYLE = (
+    FONT_FACES
+    + """/* Palette D (Petrol & Copper), as in the app and the portfolio */
+body { font-family: "Fira Sans Extra Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+       color: #102A2B; background: #F2F5F4; }
+h1, h2, h3, .title { font-family: inherit; color: #0E4A4C; }
 a { color: #A4521B; }
 table { font-size: 0.92rem; }
+/* Wide tables scroll sideways inside the page on phones instead of widening it */
+@media (max-width: 575.98px) { main table { display: block; max-width: 100%; overflow-x: auto; } }
 """
+)
 
 
 def html(fig, first: bool = False) -> str:
@@ -107,8 +121,12 @@ def build() -> Path:
     ]
     OUT.mkdir(exist_ok=True)
     (OUT / "style.css").write_text(STYLE, encoding="utf-8", newline="\n")
+    (OUT / "fonts").mkdir(exist_ok=True)
+    for font in FONTS.glob("*.woff2"):
+        shutil.copy2(font, OUT / "fonts" / font.name)
     (OUT / "_quarto.yml").write_text(
-        'project:\n  type: website\n  output-dir: _site\nwebsite:\n  title: "FleetHealth"\n',
+        'project:\n  type: website\n  output-dir: _site\n  resources:\n    - "fonts/*.woff2"\n'
+        'website:\n  title: "FleetHealth"\n',
         encoding="utf-8",
         newline="\n",
     )

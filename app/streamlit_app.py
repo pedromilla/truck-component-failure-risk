@@ -236,7 +236,6 @@ def section_why(d: dict) -> None:
             ui.plot(
                 charts.waterfall_figure(d["contributions"], vid),
                 "Positivo: más riesgo que el camión promedio; negativo: menos.",
-                height=500,
             )
 
 
