@@ -50,6 +50,7 @@ CSS = f"""
 .pm-insight {{ font-size: 1.12rem; margin: 0.2rem 0 0.8rem; }}
 .pm-chart-title {{ font-weight: 600; font-size: 1.12rem; margin: 0.1rem 0 0; }}
 .pm-chart-sub {{ color: {PALETTE["text_muted"]}; margin: 0 0 0.2rem; }}
+[class*="st-key-card-"] table {{ display: block; overflow-x: auto; }}
 [class*="st-key-note-"] {{
   background: {PANEL["panel"]}; border-left: 4px solid {PALETTE["accent"]}; border-radius: 8px;
   padding: 0.5rem 0.9rem;
@@ -128,12 +129,14 @@ def plot(
     height: int | None = None,
     zoom: bool = False,
     key: str | None = None,
-) -> None:
-    """Full-width Plotly chart in the app style.
+    **selection: object,
+) -> object:
+    """Full-width Plotly chart in the app style; returns what st.plotly_chart returns.
 
     The figure's own title (kept for the static report and the PNG figures) moves into the page
     as chart_title(), so it wraps instead of being cut on phones; the legend goes on top, where
-    it cannot collide with the x-axis title. `zoom` keeps the toolbar (maps, scatters).
+    it cannot collide with the x-axis title. `zoom` keeps the toolbar (maps, scatters);
+    `selection` passes on_select and selection_mode to st.plotly_chart.
     """
     title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fig.layout.title.text or "")).strip()
     if title or sub:
@@ -149,7 +152,9 @@ def plot(
     if height:
         fig.update_layout(height=height)
     config = PLOTLY_CONFIG_ZOOM if zoom else PLOTLY_CONFIG
-    st.plotly_chart(fig, width="stretch", theme=None, config=config, key=key)
+    if selection:
+        config = {"displaylogo": False}  # selecting needs the lasso and box buttons
+    return st.plotly_chart(fig, width="stretch", theme=None, config=config, key=key, **selection)
 
 
 @contextmanager

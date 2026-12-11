@@ -52,7 +52,8 @@ Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
 5. **4–5. Component life and results:** Kaplan-Meier and Weibull curves, and the comparison
    with baselines and published results.
 
-Every chart has a fold-out guide, «Cómo leer y usar este gráfico» (how to read and use it).
+Each section opens with its conclusion in one sentence. Next to each chart, «Cómo leerlo» (how
+to read it) sums it up in three points and «Más detalle» (more detail) explains it in full.
 
 ## Data and license
 

@@ -64,7 +64,8 @@ Ambos leen resultados precalculados de `data/app/` y nunca entrenan. Pasos de de
 5. **4–5. Vida del componente y resultados:** curvas de Kaplan-Meier y Weibull, y la comparación
    con los baselines y con resultados publicados.
 
-Cada gráfico tiene una guía desplegable, «Cómo leer y usar este gráfico».
+Cada sección empieza con su conclusión en una frase. Junto a cada gráfico, «Cómo leerlo» lo
+resume en tres puntos y «Más detalle» lo explica completo.
 
 ## Datos y licencia
 
