@@ -50,7 +50,7 @@ def tldr(m: dict, lang: str) -> str:
     cox, logit = t["cox"]["challenge_cost"], t["logistic"]["challenge_cost"]
     bayes = m["decision"]["rules"]["test"]["bayes"]
     best_lit = min(d["test_cost"] for d in m["literature"])
-    w = m["weibull"]
+    w, fleet = m["weibull"], m["decision"]["test_vehicles"]
     if lang == "es":
         return "\n".join(
             [
@@ -65,9 +65,11 @@ def tldr(m: dict, lang: str) -> str:
                 f"el mismo conjunto es {num(best_lit)}. El componente se desgasta (Weibull β = "
                 f"{num(w['beta'], decimals=2)}).",
                 f"- **Decisión:** revisar cuando el costo esperado de no hacerlo supera al de la "
-                f"revisión: {num(bayes['inspections'])} camiones, {num(bayes['failures_caught'])} de "
-                f"{num(bayes['failures'])} fallas detectadas; con un taller más chico, seguir el "
-                f"mismo ranking hasta la capacidad.",
+                f"revisión: el {pct(bayes['inspections'] / fleet)} de la flota "
+                f"({num(bayes['inspections'])} de {num(fleet)} camiones), "
+                f"{num(bayes['failures_caught'])} de {num(bayes['failures'])} fallas detectadas; si "
+                f"el taller no da abasto, revisar a los de mayor riesgo hasta su capacidad (en la "
+                f"app, como % de la flota y revisiones al día).",
             ]
         )
     return "\n".join(
@@ -83,9 +85,11 @@ def tldr(m: dict, lang: str) -> str:
             f"same test set is {num(best_lit, 'en')}. The component wears out (Weibull beta = "
             f"{num(w['beta'], 'en', decimals=2)}).",
             f"- **Decision:** inspect when the expected cost of not inspecting exceeds the cost of "
-            f"the check: {num(bayes['inspections'], 'en')} vehicles, "
+            f"the check: {pct(bayes['inspections'] / fleet, 'en')} of the fleet "
+            f"({num(bayes['inspections'], 'en')} of {num(fleet, 'en')} vehicles), "
             f"{num(bayes['failures_caught'], 'en')} of {num(bayes['failures'], 'en')} failures "
-            f"caught; with a smaller workshop, follow the same ranking up to its capacity.",
+            f"caught; if the workshop cannot cope, inspect the riskiest up to its capacity (in the "
+            f"app, as a share of the fleet and checks a day).",
         ]
     )
 

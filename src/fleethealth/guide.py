@@ -15,9 +15,10 @@ DISCLAIMER = (
 )
 
 INTRO = (
-    "Ayuda a un jefe de mantenimiento de flota a decidir **qué camiones revisar esta ronda** "
-    "para que un componente del motor no falle en ruta, gastando lo menos posible entre "
-    "revisiones innecesarias y fallas sin aviso. No hace falta saber estadística para usarla."
+    "Ayuda a un jefe de mantenimiento de flota a decidir **a qué camiones revisarles un "
+    "componente del motor cuando pasan por mantención**, para que no falle en ruta, gastando lo "
+    "menos posible entre revisiones innecesarias y fallas sin aviso. No hace falta saber "
+    "estadística para usarla."
 )
 
 
@@ -56,8 +57,9 @@ HOW_TO = """**Cómo usarla, en 4 pasos** (unos 5 minutos):
 
 1. **Qué camiones revisar.** Mira el ranking: arriba están los camiones donde una revisión ahorra
    más. El mapa de calor dice cuándo fallaría el componente.
-2. **Costos y capacidad del taller.** Mueve los deslizadores con tus costos y cuántos camiones
-   puede revisar tu taller: el gráfico muestra cuánto cuesta la flota y cuántas fallas se evitan.
+2. **Costos y capacidad del taller.** Mueve los deslizadores con tus costos y qué parte de la
+   flota puede revisar tu taller: el gráfico muestra cuánto cuesta la flota y cuántas fallas se
+   evitan. En «Llevarlo a tu taller» lo pasas a revisiones por día.
 3. **Por qué este camión.** Elige un camión para ver qué lo pone en riesgo.
 4. **Vida del componente y resultados.** Cómo se desgasta el componente en la flota y cómo se
    compara este método con otros.
@@ -88,16 +90,42 @@ revisar ya conviene. La **urgencia sugerida** es la ventana que conviene anticip
 La columna «qué pasó después» muestra lo que ocurrió de verdad: estos camiones son históricos y
 el modelo no los vio al entrenar."""
 
-COSTS = """**Qué muestra.** El costo total de la flota si el taller revisa los primeros *k* camiones
-del ranking. La línea cobre es el costo real (con lo que pasó después); la punteada, el que
+COSTS = """**Qué muestra.** El costo total de la flota si, cuando cada camión pasa por mantención,
+el taller revisa además el componente solo a los de mayor riesgo, hasta la parte de la flota que
+puede absorber. La línea cobre es el costo real (con lo que pasó después); la punteada, el que
 esperaba el modelo; la línea gris, no revisar ninguno. La estrella es el óptimo sin límite de
 taller.
+
+**Qué son los camiones de prueba.** Camiones distintos, observados cada uno una sola vez, en un
+momento distinto de su vida: no es una fila para un mismo día. Por eso la capacidad se mide en
+porcentaje de la flota y no en camiones por día.
+
+**Por qué conviene revisar tantos.** En la tabla del desafío, revisar un camión sano cuesta 7 a
+10 y una falla en ruta, 200 a 500: revisar es entre 20 y 70 veces más barato. Por eso conviene
+revisar a cualquier camión con más de un 2 a 3,5 % de riesgo, aproximadamente, aunque al final
+fallen pocos.
 
 **Cómo leerlo.** La curva baja rápido al principio (los primeros camiones son los más
 riesgosos) y se aplana: cada revisión adicional ahorra menos.
 
 **Cómo usarlo.** Cambia el **costo de revisar un camión sano**, el **costo de una falla en ruta**
-y la **capacidad del taller**. El ranking y el óptimo se recalculan con tus números."""
+y la **capacidad del taller**. En **Llevarlo a tu taller** pon cuántos camiones tiene tu flota y
+cada cuántos días pasa cada uno por mantención: la app lo convierte en revisiones al día."""
+
+
+def workshop_text(trucks: int, days: int, share: float, optimum: float) -> str:
+    """The inspected share of the fleet as extra checks a day, for a fleet of `trucks` that comes
+    in for service every `days` days (example values the reader can change)."""
+    per_day = trucks / days
+    return (
+        f"**En tu taller (ejemplo).** Con {num(trucks)} camiones que pasan por mantención cada "
+        f"{num(days)} días llegan unos {num(per_day, decimals=1)} al día. Revisar además el "
+        f"componente al {pct(share)} de mayor riesgo suma {num(per_day * share, decimals=1)} "
+        f"revisiones al día; llegar al óptimo ({pct(optimum)}), "
+        f"{num(per_day * optimum, decimals=1)}. Cambia la flota y los días en «Llevarlo a tu "
+        "taller»."
+    )
+
 
 WATERFALL = """**Qué muestra.** Qué características de este camión suben (cobre) o bajan (petróleo) su riesgo
 frente al camión promedio de la flota, según el modelo de Cox. Las barras se suman: el total
@@ -163,8 +191,8 @@ TIPS = {
         "Aunque 5 a 20 % parezca poco, una falla en ruta cuesta tanto que revisar conviene.",
     ],
     "costs": [
+        "Eje horizontal: qué parte de la flota se revisa, de mayor a menor riesgo.",
         "La línea cobre es el costo real; la punteada, el que esperaba el modelo.",
-        "Baja rápido al principio: los primeros camiones son los más riesgosos.",
         "La línea vertical es tu capacidad; la estrella, el óptimo sin límite de taller.",
     ],
     "why": [

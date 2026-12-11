@@ -45,7 +45,8 @@ def test_app_renders_every_section_with_the_disclaimer(at: AppTest) -> None:
 
 def test_hero_figures_come_from_the_metrics(at: AppTest) -> None:
     hero = next(md.value for md in at.markdown if md.value.startswith('<div class="pm-hero"'))
-    assert "<b>2.498</b>" in hero and "<b>36.867</b>" in hero and "56.100" in hero
+    assert "<b>49,5\u00a0%</b>" in hero and "2.498 de 5.045 camiones" in hero
+    assert "<b>36.867</b>" in hero and "56.100" in hero
     assert "<b>111 de 142</b>" in hero
 
 
@@ -56,11 +57,22 @@ def test_ranking_slider_sets_the_rows(at: AppTest) -> None:
 
 
 def test_costs_and_capacity_update_the_summary(at: AppTest) -> None:
+    at.slider(key="cap").set_value(10).run()
+    assert not at.exception
+    assert "Con una capacidad del 10 % se revisan 504," in _text(at)
+    # A breakdown at 200 instead of 500 lowers the optimum below the capacity.
     at.slider(key="failure").set_value(200).run()
-    at.slider(key="cap").set_value(500).run()
+    assert not at.exception
+    assert "capacidad del 10 % alcanza para el óptimo: se revisan 220," in _text(at)
+
+
+def test_workshop_box_turns_the_share_into_checks_a_day(at: AppTest) -> None:
+    at.number_input(key="trucks").set_value(900).run()
+    at.number_input(key="days").set_value(90).run()
     assert not at.exception
     text = _text(at)
-    assert "lo óptimo es revisar" in text and "capacidad de 500" in text
+    # 900 trucks every 90 days: 10 a day; 20 % of them inspected: 2 extra checks a day.
+    assert "llegan unos 10,0 al día" in text and "suma 2,0 revisiones al día" in text
 
 
 def test_vehicle_and_specification_selectors(at: AppTest) -> None:

@@ -219,29 +219,40 @@ def risk_heatmap(fleet: pl.DataFrame, n: int = 20) -> go.Figure:
     return _finish(fig).update_layout(margin={"t": 130})
 
 
-def cost_capacity_figure(path: dict, capacity: int, never_cost: float) -> go.Figure:
-    """V3: fleet cost after inspecting the first k vehicles of the ranking."""
+# Workshop capacity shown by default, in % of the fleet: an example, not a figure of the challenge.
+CAPACITY_SHARE = 20
+
+
+def cost_capacity_figure(path: dict, share: float, never_cost: float, fleet_size: int) -> go.Figure:
+    """V3: fleet cost after inspecting the riskiest share of the fleet (in ranking order).
+
+    The x axis is a share of the fleet, not a count: each test truck is seen once, at its own
+    moment, so the decision is which part of the fleet to inspect as trucks come in for service.
+    `share` is the workshop's capacity in percent.
+    """
     k = path["inspections"]
+    x = 100 * k / fleet_size
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
-            x=k,
+            x=x,
             y=path["realized"],
             mode="lines",
             name="Costo real (con lo que pasó)",
             line={"color": PALETTE["accent"], "width": 2.5},
-            customdata=path["caught"],
-            hovertemplate="%{x} inspecciones: costo %{y:,.0f}<br>%{customdata} fallas "
-            "detectadas<extra></extra>",
+            customdata=np.column_stack([k, path["caught"]]),
+            hovertemplate="%{x:.1f} % de la flota (%{customdata[0]:,} camiones): costo "
+            "%{y:,.0f}<br>%{customdata[1]} fallas detectadas<extra></extra>",
         )
     )
     fig.add_trace(
         go.Scatter(
-            x=k,
+            x=x,
             y=path["expected"],
             mode="lines",
             name="Costo esperado por el modelo",
             line={"color": PALETTE["secondary"], "dash": "dash", "width": 2},
+            hoverinfo="skip",
         )
     )
     fig.add_hline(
@@ -250,29 +261,33 @@ def cost_capacity_figure(path: dict, capacity: int, never_cost: float) -> go.Fig
         annotation_text="Sin revisar",
         annotation_position="top left",
     )
-    cap = min(capacity, int(k[-1]))
-    fig.add_vline(x=cap, line={"color": PALETTE["text"], "width": 1.5})
+    fig.add_vline(x=share, line={"color": PALETTE["text"], "width": 1.5})
     fig.add_annotation(
-        x=cap,
+        x=share,
         y=0.02,
         yref="paper",
-        text=f" Capacidad: {cap:,}".replace(",", "."),
+        text=f" Capacidad: {share:g} %".replace(".", ","),
         showarrow=False,
         xanchor="left",
         yanchor="bottom",
     )
     fig.add_trace(
         go.Scatter(
-            x=[k[-1]],
+            x=[x[-1]],
             y=[path["realized"][-1]],
             mode="markers",
             name="Óptimo sin límite",
             marker={"size": 12, "color": PALETTE["emphasis"], "symbol": "star"},
+            hovertemplate="Óptimo: %{x:.1f} % de la flota<extra></extra>",
         )
     )
     fig.update_layout(
-        title="Costo de la flota según cuántos camiones inspecciona el taller",
-        xaxis={"title": "Camiones revisados (por ranking)"},
+        title="Costo de la flota según qué parte de ella revisa el taller",
+        xaxis={
+            "title": "Flota revisada, de mayor a menor riesgo",
+            "ticksuffix": " %",
+            "range": [0, max(float(x[-1]), share) * 1.04 + 1],
+        },
         yaxis={"title": "Costo total (u. del desafío)", "rangemode": "tozero"},
         legend={"orientation": "h", "y": -0.22},
     )

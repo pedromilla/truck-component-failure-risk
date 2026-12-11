@@ -95,9 +95,16 @@ def build() -> Path:
         html(charts.risk_heatmap(fleet, n=20), first=True),
         "## Costo de la flota y capacidad del taller",
         "",
-        "Con los costos del desafío (la app permite cambiarlos).",
+        "Cuando cada camión pasa por mantención, el taller decide si revisarle además el "
+        "componente. Los camiones de prueba son camiones distintos, observados cada uno una vez "
+        "en un momento distinto de su vida: no es una fila para un mismo día, por eso la "
+        "capacidad se mide en porcentaje de la flota. Con los costos del desafío (revisar cuesta "
+        "7 a 10; una falla en ruta, 200 a 500) conviene revisar al "
+        f"{pct(int(path['inspections'][-1]) / len(y))} de mayor riesgo; el gráfico marca una "
+        f"capacidad de {charts.CAPACITY_SHARE} %. La app permite cambiar los costos y la "
+        "capacidad, y pasarla a revisiones por día para una flota concreta.",
         "",
-        html(charts.cost_capacity_figure(path, 1000, never)),
+        html(charts.cost_capacity_figure(path, charts.CAPACITY_SHARE, never, len(y))),
         f"## Por qué el camión {first}",
         "",
         html(charts.waterfall_figure(tables["contributions"], first)),

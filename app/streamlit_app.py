@@ -57,10 +57,15 @@ def hero(m: dict) -> None:
     never, cox = m["reference_test"]["always_0"], m["test"]["cox"]["challenge_cost"]
     ui.hero(
         "FleetHealth",
-        "Qué camiones revisar esta ronda para que un componente del motor no falle en ruta, "
-        "gastando lo menos posible entre revisiones innecesarias y fallas sin aviso.",
+        "A qué camiones revisarles un componente del motor cuando pasan por mantención, para "
+        "que no falle en ruta, gastando lo menos posible entre revisiones innecesarias y fallas "
+        "sin aviso.",
         [
-            (num(dec["inspections"]), f"de {num(guide.len_fleet(m))} camiones conviene revisar"),
+            (
+                pct(dec["inspections"] / guide.len_fleet(m)),
+                f"de la flota conviene revisar ({num(dec['inspections'])} de "
+                f"{num(guide.len_fleet(m))} camiones)",
+            ),
             (
                 num(cox),
                 f"costo total, frente a {num(never)} sin revisar ({pct((never - cox) / never)} "
@@ -150,6 +155,7 @@ def section_ranking(d: dict) -> None:
 
 def section_costs(d: dict) -> None:
     fleet = d["fleet"]
+    n = fleet.height
     probs, y = probabilities(fleet)
     with ui.card("costs"):
         head = st.empty()
@@ -172,36 +178,55 @@ def section_costs(d: dict) -> None:
                 key="failure",
                 help="El desafío usa 200 a 500 según cuán tarde llegue el aviso.",
             )
-            cap = st.slider(
-                "Capacidad del taller (camiones por ronda)",
+            share = st.slider(
+                "Capacidad del taller (% de la flota)",
                 0,
-                fleet.height,
-                min(1000, fleet.height),
-                step=50,
+                100,
+                charts.CAPACITY_SHARE,
+                step=5,
                 key="cap",
+                help="Qué parte de los camiones que pasan por mantención puede revisar además el "
+                "componente.",
             )
+            with st.popover("Llevarlo a tu taller", width="stretch"):
+                st.caption("Valores de ejemplo, no del desafío: pon los de tu flota.")
+                trucks = st.number_input(
+                    "Camiones de la flota", 10, 20000, 500, step=10, key="trucks"
+                )
+                days = st.number_input(
+                    "Días entre mantenciones de cada camión", 7, 365, 90, step=1, key="days"
+                )
         costs = decision.scaled_costs(check / 7, failure / 500)
         path = decision.capacity_path(probs, y, costs)
         optimum = int(path["inspections"][-1])
         never = float(costs[y, 0].sum())
-        k = min(cap, optimum)
+        room = round(share / 100 * n)
+        k = min(room, optimum)
+        used = (
+            f"alcanza para el óptimo: se revisan {num(k)}"
+            if room >= optimum
+            else (f"se revisan {num(k)}")
+        )
         with head.container():
             ui.section_head(
                 2,
                 "Costos y capacidad del taller",
                 "costos",
-                f"Con estos costos lo óptimo es revisar {ui.b(num(optimum))} camiones. Con una "
-                f"capacidad de {num(cap)} se revisan {num(k)}, se detectan "
-                f"{num(int(path['caught'][k]))} de {num(int((y >= 1).sum()))} fallas y el costo "
-                f"baja a {ui.b(num(path['realized'][k]))}, frente a {num(never)} sin revisar "
+                f"Con estos costos conviene revisar al {ui.b(pct(optimum / n))} de la flota "
+                f"({num(optimum)} de {num(n)} camiones). Con una capacidad del {share} % {used}, "
+                f"se detectan {num(int(path['caught'][k]))} de "
+                f"{num(int((y >= 1).sum()))} fallas y el costo baja a "
+                f"{ui.b(num(path['realized'][k]))}, frente a {num(never)} sin revisar "
                 f"({pct((never - path['realized'][k]) / never)} menos).",
             )
         with main:
             ui.plot(
-                charts.cost_capacity_figure(path, cap, never),
-                "Revisando los camiones en el orden del ranking.",
+                charts.cost_capacity_figure(path, share, never, n),
+                "Revisando primero a los camiones de mayor riesgo.",
                 height=420,
             )
+            with ui.note("taller"):
+                st.markdown(guide.workshop_text(trucks, days, k / n, optimum / n))
 
 
 def section_why(d: dict) -> None:

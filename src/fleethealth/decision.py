@@ -201,8 +201,9 @@ def run(processed_dir: Path = PROCESSED, reports_dir: Path = REPORTS) -> dict:
     return metrics
 
 
-def capacity_rows(cap: list[dict]) -> list[str]:
-    """Table rows with the realized saving per inspection added since the previous capacity."""
+def capacity_rows(cap: list[dict], fleet: int) -> list[str]:
+    """Table rows with the capacity as a share of the `fleet` vehicles and the realized saving
+    per inspection added since the previous capacity."""
     rows, prev = [], None
     for r in cap:
         if prev is None or r["inspections"] == prev["inspections"]:
@@ -211,7 +212,8 @@ def capacity_rows(cap: list[dict]) -> list[str]:
             saved = prev["realized_cost"] - r["realized_cost"]
             marginal = f"{saved / (r['inspections'] - prev['inspections']):.1f}"
         rows.append(
-            f"| {r['capacity']:,} | {r['inspections']:,} | {r['failures_caught']:,} of "
+            f"| {r['capacity']:,} | {min(r['capacity'] / fleet, 1):.1%} | "
+            f"{r['inspections']:,} | {r['failures_caught']:,} of "
             f"{r['failures']:,} | {r['realized_cost']:,} | {marginal} |"
         )
         prev = r
@@ -260,12 +262,15 @@ def report(m: dict) -> str:
         "## Workshop capacity (test)",
         "",
         "The workshop inspects at most k vehicles of the snapshot: those with the largest "
-        "positive expected saving.",
+        "positive expected saving. The test vehicles are different trucks, each seen once at "
+        "its own moment of life, not a queue for one day: read k as a share of the fleet (when "
+        "each truck comes in for service, check the component on the riskiest share), and turn "
+        "it into checks a day with the fleet size and the days between services.",
         "",
-        "| Capacity k | Inspections | Failures caught | Realized cost | Saving per added "
-        "inspection |",
-        "|--:|--:|--:|--:|--:|",
-        *capacity_rows(cap),
+        "| Capacity k | Share of fleet | Inspections | Failures caught | Realized cost | "
+        "Saving per added inspection |",
+        "|--:|--:|--:|--:|--:|--:|",
+        *capacity_rows(cap, m["test_vehicles"]),
         "",
         "Broadly, the saving per added inspection falls as k grows, since the first "
         "inspections go to the riskiest vehicles; step to step it is noisy because test has "
@@ -280,7 +285,7 @@ def report(m: dict) -> str:
         "",
         "Every cost is relative to the challenge matrix (an unnecessary check 7 to 10, a missed "
         "or late failure 200 to 500); with other prices the curves in "
-        "`processed/decision_*_curve.parquet` move the optimum.",
+        "`processed/decision_*_curve.parquet` (and the app's sliders) move the optimum.",
         "",
     ]
     return "\n".join(lines)

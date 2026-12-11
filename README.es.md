@@ -18,7 +18,7 @@
 <!-- results:tldr:start -->
 - **Dolor:** una falla del componente en ruta cuesta entre 200 y 500 unidades del desafío de Scania, contra 7 a 10 de una revisión innecesaria; revisar por edad no ayuda (Weibull de la flota: 57.836, más que no revisar: 56.100).
 - **Modelo:** Cox de riesgos proporcionales sobre variables de sensores hasta el punto de corte, elegido en validación y probado una vez en 5.045 camiones nunca vistos: costo **36.867** (34,3 % menos que no revisar; baseline logística 44.453). El mejor resultado publicado en el mismo conjunto es 36.724. El componente se desgasta (Weibull β = 2,40).
-- **Decisión:** revisar cuando el costo esperado de no hacerlo supera al de la revisión: 2.498 camiones, 111 de 142 fallas detectadas; con un taller más chico, seguir el mismo ranking hasta la capacidad.
+- **Decisión:** revisar cuando el costo esperado de no hacerlo supera al de la revisión: el 49,5 % de la flota (2.498 de 5.045 camiones), 111 de 142 fallas detectadas; si el taller no da abasto, revisar a los de mayor riesgo hasta su capacidad (en la app, como % de la flota y revisiones al día).
 <!-- results:tldr:end -->
 
 ## En palabras simples
@@ -58,8 +58,9 @@ Ambos leen resultados precalculados de `data/app/` y nunca entrenan. Pasos de de
 1. Lee la **«Guía rápida»**: el problema, por qué conviene y las palabras clave.
 2. **1. Qué camiones revisar:** el ranking por ahorro esperado y un mapa de calor de cuándo
    fallaría el componente de cada camión.
-3. **2. Costos y capacidad del taller:** pon tus costos y tu capacidad; la curva de costo de la
-   flota y el óptimo se recalculan.
+3. **2. Costos y capacidad del taller:** pon tus costos y qué parte de la flota puede revisar tu
+   taller; la curva de costo de la flota y el óptimo se recalculan, y «Llevarlo a tu taller» lo
+   convierte en revisiones al día para una flota concreta.
 4. **3. Por qué este camión:** qué características suben o bajan su riesgo.
 5. **4–5. Vida del componente y resultados:** curvas de Kaplan-Meier y Weibull, y la comparación
    con los baselines y con resultados publicados.
@@ -103,7 +104,9 @@ flowchart LR
    Uno, Integrated Brier Score, AUC dependiente del tiempo, costo del desafío), calibración en
    validación (sus cortes se concentran cerca de la falla), SHAP y aportes exactos del Cox.
 4. **Decisión** (`decision.py`): revisar cuando el costo esperado de no hacerlo supera al de la
-   revisión, con el límite de capacidad del taller.
+   revisión, con el límite de capacidad del taller. Cada camión de prueba se observa una vez, en
+   un momento distinto, así que la capacidad es una parte de la flota (revisada cuando los
+   camiones pasan por mantención), no camiones por día.
 
 ## Resultados contra el baseline
 

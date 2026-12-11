@@ -17,7 +17,7 @@
 <!-- results:tldr:start -->
 - **Pain:** a failure of the component on the road costs 200 to 500 units of Scania's challenge, against 7 to 10 for an unnecessary check; inspecting by age does not help (fleet Weibull: 57,836, more than never inspecting: 56,100).
 - **Model:** a landmark Cox model on sensor features up to the cut point, chosen on validation and tested once on 5,045 unseen vehicles: cost **36,867** (34.3% below never inspecting; logistic baseline 44,453). The best published result on the same test set is 36,724. The component wears out (Weibull beta = 2.40).
-- **Decision:** inspect when the expected cost of not inspecting exceeds the cost of the check: 2,498 vehicles, 111 of 142 failures caught; with a smaller workshop, follow the same ranking up to its capacity.
+- **Decision:** inspect when the expected cost of not inspecting exceeds the cost of the check: 49.5% of the fleet (2,498 of 5,045 vehicles), 111 of 142 failures caught; if the workshop cannot cope, inspect the riskiest up to its capacity (in the app, as a share of the fleet and checks a day).
 <!-- results:tldr:end -->
 
 ## In plain words
@@ -47,7 +47,8 @@ Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
 2. **1. Qué camiones revisar** (which trucks to inspect): the ranking by expected saving and a
    heatmap of when each truck's component would fail.
 3. **2. Costos y capacidad del taller** (costs and workshop capacity): set your own costs and
-   capacity; the fleet cost curve and the optimum are recomputed.
+   capacity as a share of the fleet; the fleet cost curve and the optimum are recomputed, and
+   «Llevarlo a tu taller» turns the share into checks a day for a given fleet.
 4. **3. Por qué este camión** (why this truck): the features that raise or lower its risk.
 5. **4–5. Component life and results:** Kaplan-Meier and Weibull curves, and the comparison
    with baselines and published results.
@@ -90,7 +91,9 @@ flowchart LR
    Brier score, time-dependent AUC, challenge cost), prior-shift calibration on validation
    (whose cut points favor readouts near the failure), SHAP and exact Cox contributions.
 4. **Decision** (`decision.py`): inspect when the expected cost of not inspecting exceeds the
-   cost of the check, capped by the workshop's capacity.
+   cost of the check, capped by the workshop's capacity. Each test truck is seen once, at its
+   own moment, so capacity is a share of the fleet (checked when trucks come in for service),
+   not trucks a day.
 
 ## Results vs baseline
 

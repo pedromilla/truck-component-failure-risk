@@ -90,5 +90,6 @@ def test_capacity_rows_report_marginal_saving() -> None:
             "realized_cost": 600,
         },
     ]
-    rows = D.capacity_rows(cap)
+    rows = D.capacity_rows(cap, fleet=40)
     assert rows[0].endswith("| — |") and "| 40.0 |" in rows[1] and rows[2].endswith("| — |")
+    assert "| 10 | 25.0% |" in rows[1] and "| 20 | 50.0% |" in rows[2]

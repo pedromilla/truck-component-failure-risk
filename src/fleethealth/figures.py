@@ -32,7 +32,7 @@ def build(data_dir: Path = APP_DATA) -> dict:
     return {
         "f1_supervivencia": charts.km_figure(tables["km"], m["weibull"], "Spec_7"),
         "f2_riesgo": charts.risk_heatmap(fleet, n=15),
-        "f3_costo": charts.cost_capacity_figure(path, 1000, never),
+        "f3_costo": charts.cost_capacity_figure(path, charts.CAPACITY_SHARE, never, len(y)),
         "f4_por_que": charts.waterfall_figure(tables["contributions"], first),
         "f5_resultados": charts.results_figure(m),
     }
