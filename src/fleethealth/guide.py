@@ -62,8 +62,9 @@ HOW_TO = """**Cómo usarla, en 4 pasos** (unos 5 minutos):
 4. **Vida del componente y resultados.** Cómo se desgasta el componente en la flota y cómo se
    compara este método con otros.
 
-Cada gráfico tiene una guía **«Cómo leer y usar este gráfico»**. En todos: pasa el mouse para
-ver valores, arrastra para acercar y haz doble clic para volver."""
+Cada sección abre con su conclusión; al lado del gráfico están los controles, **«Cómo
+leerlo»** y, con un clic, **«Más detalle»**. En los gráficos: pasa el mouse para ver valores,
+arrastra para acercar y haz doble clic para volver."""
 
 GLOSSARY = """- **Componente X:** una pieza del motor cuyo nombre Scania mantiene en reserva.
 - **Unidad de tiempo (u.):** tiempo de operación del camión, en unidades anonimizadas.
@@ -78,7 +79,7 @@ GLOSSARY = """- **Componente X:** una pieza del motor cuyo nombre Scania mantien
 
 RANKING = """**Qué muestra.** Los camiones ordenados por **ahorro esperado** de revisarlos ahora (con
 los costos del desafío). El mapa de calor muestra, para los primeros, la probabilidad de que el
-componente falle en cada ventana: cobre más intenso, más probable.
+componente falle en cada ventana: más oscuro, más probable.
 
 **Cómo leerlo.** Las probabilidades parecen bajas (5 a 20 %), pero una falla cuesta tanto que
 revisar ya conviene. La **urgencia sugerida** es la ventana que conviene anticipar.
@@ -98,7 +99,7 @@ riesgosos) y se aplana: cada revisión adicional ahorra menos.
 **Cómo usarlo.** Cambia el **costo de revisar un camión sano**, el **costo de una falla en ruta**
 y la **capacidad del taller**. El ranking y el óptimo se recalculan con tus números."""
 
-WATERFALL = """**Qué muestra.** Qué características de este camión suben (cobre) o bajan (verde) su riesgo
+WATERFALL = """**Qué muestra.** Qué características de este camión suben (cobre) o bajan (petróleo) su riesgo
 frente al camión promedio de la flota, según el modelo de Cox. Las barras se suman: el total
 dice cuántas veces más riesgo tiene que el promedio.
 
@@ -151,3 +152,34 @@ def results_text(m: dict) -> str:
         + ". Los protocolos no son idénticos: la comparación es orientativa.",
     ]
     return "\n".join(lines)
+
+
+# Three short reading tips per section, shown next to the chart (the full texts above stay one
+# click away, under «Más detalle»).
+TIPS = {
+    "ranking": [
+        "Cada fila es un camión, ordenado por el ahorro de revisarlo ahora.",
+        "Más oscuro, más probable que el componente falle en esa ventana.",
+        "Aunque 5 a 20 % parezca poco, una falla en ruta cuesta tanto que revisar conviene.",
+    ],
+    "costs": [
+        "La línea cobre es el costo real; la punteada, el que esperaba el modelo.",
+        "Baja rápido al principio: los primeros camiones son los más riesgosos.",
+        "La línea vertical es tu capacidad; la estrella, el óptimo sin límite de taller.",
+    ],
+    "why": [
+        "Cobre sube el riesgo y petróleo lo baja, frente al camión promedio.",
+        "Las barras se suman: el total dice cuántas veces más riesgo tiene.",
+        "Las variables están anonimizadas: son patrones, no un diagnóstico mecánico.",
+    ],
+    "life": [
+        "Cada curva es la parte de los camiones que sigue sin reparar a cada edad.",
+        "Si cae cada vez más rápido, el componente se desgasta con el uso.",
+        "Por especificación, las líneas que caen antes fallan más pronto.",
+    ],
+    "results": [
+        "Más corta es mejor: es el costo total en 5.045 camiones nunca vistos.",
+        "Cobre es este proyecto; gris oscuro, no revisar nunca.",
+        "Gris claro son resultados publicados por otros autores (no recalculados aquí).",
+    ],
+}

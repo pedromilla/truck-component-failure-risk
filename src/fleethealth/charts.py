@@ -6,12 +6,13 @@ Light module (numpy, plotly and polars only): no model is trained or loaded here
 from __future__ import annotations
 
 import re
+import textwrap
 
 import numpy as np
 import plotly.graph_objects as go
 import polars as pl
 
-from fleethealth.viz import CHART, CONTEXT_GRAY, PALETTE, apply_theme
+from fleethealth.viz import CHART, CONTEXT_GRAY, PALETTE, apply_theme, brasa_scale, brasa_text
 
 WINDOW_LABEL = {
     4: "en las próximas 6 u.",
@@ -20,6 +21,8 @@ WINDOW_LABEL = {
     1: "entre 24 y 48 u.",
     0: "después de 48 u. o nunca",
 }
+# Column labels short enough for a phone (units in the subtitle or hover).
+WINDOW_SHORT = {4: "0-6", 3: "6-12", 2: "12-24", 1: "24-48"}
 URGENCY = {
     4: "Inmediata (falla en 6 u.)",
     3: "Alta (6 a 12 u.)",
@@ -132,7 +135,7 @@ def km_figure(km: pl.DataFrame, weibull: dict, spec: str = "fleet") -> go.Figure
         title += f", por {spec.replace('Spec_', 'especificación ')}"
     fig.update_layout(
         title=title,
-        xaxis={"title": "Unidades de tiempo de operación (anonimizadas)"},
+        xaxis={"title": "Edad (u. de tiempo anonimizadas)"},
         yaxis={"title": "Sin reparación", "tickformat": ".0%", "range": [0, 1.02]},
         legend={"orientation": "h", "y": -0.25},
     )
@@ -140,31 +143,65 @@ def km_figure(km: pl.DataFrame, weibull: dict, spec: str = "fleet") -> go.Figure
 
 
 def risk_heatmap(fleet: pl.DataFrame, n: int = 20) -> go.Figure:
-    """V2: window probabilities of the n vehicles first in the ranking."""
+    """V2: window probabilities of the n vehicles first in the ranking (Brasa heat ramp).
+
+    Cell labels are a text layer with their own ink (black or white by cell darkness), so every
+    label keeps at least 4.5:1 against its cell.
+    """
     top = fleet.sort("rank").head(n)
     cols = [4, 3, 2, 1]
     z = np.column_stack([top[f"p{k}"].to_numpy() for k in cols])
-    labels = [f"#{r} · camión {v}" for r, v in zip(top["rank"], top["vehicle_id"], strict=True)]
+    zmax = float(np.ceil(z.max() * 20) / 20)
+    labels = [f"#{r} · {v}" for r, v in zip(top["rank"], top["vehicle_id"], strict=True)]
+    windows = [WINDOW_SHORT[k] for k in cols]
     fig = go.Figure(
         go.Heatmap(
             z=z,
-            x=[WINDOW_LABEL[k] for k in cols],
+            x=windows,
             y=labels,
-            colorscale=[[0, PALETTE["surface"]], [1, PALETTE["accent"]]],
+            colorscale=brasa_scale(),
             zmin=0,
-            text=[[f"{v:.0%}" for v in row] for row in z],
-            texttemplate="%{text}",
-            colorbar={"title": "Probabilidad", "tickformat": ".0%"},
-            hovertemplate="%{y}<br>Falla %{x}: %{z:.1%}<extra></extra>",
+            zmax=zmax,
+            xgap=2,
+            ygap=2,
+            showscale=False,  # every cell carries its value
+            hovertemplate="Camión %{y}<br>Falla en %{x} u.: %{z:.1%}<extra></extra>",
+        )
+    )
+    cells = [
+        (w, y, v)
+        for y, row in zip(labels, z, strict=True)
+        for w, v in zip(windows, row, strict=True)
+    ]
+    fig.add_trace(
+        go.Scatter(
+            x=[c[0] for c in cells],
+            y=[c[1] for c in cells],
+            mode="text",
+            text=[f"{c[2]:.0%}" for c in cells],
+            textfont={"color": [brasa_text(c[2] / zmax) for c in cells], "size": 14},
+            hoverinfo="skip",
+            showlegend=False,
         )
     )
     fig.update_layout(
-        title=f"Probabilidad de falla por ventana: los {n} camiones primeros del ranking",
-        xaxis={"title": "Cuándo fallaría el componente", "side": "top"},
-        yaxis={"autorange": "reversed", "automargin": True},
-        height=max(360, 26 * n + 160),
+        # The window labels sit on top: the title (static report, PNG) goes above them.
+        title={
+            "text": f"Probabilidad de falla en cada ventana: los {n} camiones primeros del ranking",
+            "y": 0.99,
+            "yanchor": "top",
+        },
+        xaxis={
+            "side": "top",
+            "showgrid": False,
+            "ticks": "",
+            "title": {"text": "Ventana de falla (u. de tiempo)", "standoff": 4},
+        },
+        yaxis={"autorange": "reversed", "automargin": True, "showgrid": False, "ticks": ""},
+        height=26 * n + 110,
+        showlegend=False,
     )
-    return _finish(fig)
+    return _finish(fig).update_layout(margin={"t": 130})
 
 
 def cost_capacity_figure(path: dict, capacity: int, never_cost: float) -> go.Figure:
@@ -195,19 +232,19 @@ def cost_capacity_figure(path: dict, capacity: int, never_cost: float) -> go.Fig
     fig.add_hline(
         y=never_cost,
         line={"dash": "dot", "color": PALETTE["text_muted"]},
-        annotation_text="Sin inspecciones",
-        annotation_position="top right",
+        annotation_text="Sin revisar",
+        annotation_position="top left",
     )
     cap = min(capacity, int(k[-1]))
     fig.add_vline(x=cap, line={"color": PALETTE["text"], "width": 1.5})
     fig.add_annotation(
         x=cap,
-        y=1,
+        y=0.02,
         yref="paper",
-        text=f"Capacidad: {cap:,}".replace(",", "."),
+        text=f" Capacidad: {cap:,}".replace(",", "."),
         showarrow=False,
         xanchor="left",
-        yanchor="top",
+        yanchor="bottom",
     )
     fig.add_trace(
         go.Scatter(
@@ -220,8 +257,8 @@ def cost_capacity_figure(path: dict, capacity: int, never_cost: float) -> go.Fig
     )
     fig.update_layout(
         title="Costo de la flota según cuántos camiones inspecciona el taller",
-        xaxis={"title": "Camiones inspeccionados (los primeros del ranking)"},
-        yaxis={"title": "Costo total (unidades del desafío)", "rangemode": "tozero"},
+        xaxis={"title": "Camiones revisados (por ranking)"},
+        yaxis={"title": "Costo total (u. del desafío)", "rangemode": "tozero"},
         legend={"orientation": "h", "y": -0.22},
     )
     return _finish(fig)
@@ -234,7 +271,7 @@ def _signed(v: float) -> str:
 def waterfall_figure(contrib: pl.DataFrame, vehicle_id: int) -> go.Figure:
     """V4: why this vehicle: its largest contributions to the Cox log hazard, largest first."""
     rows = contrib.filter(pl.col("vehicle_id") == vehicle_id).sort("rank")
-    labels = [feature_label(f) for f in rows["feature"]]
+    labels = ["<br>".join(textwrap.wrap(feature_label(f), 24)) for f in rows["feature"]]
     values = rows["value"].to_numpy()
     total = float(values.sum())
     xs = np.cumsum(np.concatenate([[0.0], values]))
@@ -242,7 +279,7 @@ def waterfall_figure(contrib: pl.DataFrame, vehicle_id: int) -> go.Figure:
     fig = go.Figure(
         go.Waterfall(
             orientation="h",
-            y=[*labels, "Total frente al camión promedio"],
+            y=[*labels, "<b>Total frente al<br>camión promedio</b>"],
             x=[*values, total],
             measure=[*["relative"] * len(values), "total"],
             increasing={"marker": {"color": PALETTE["accent"]}},
@@ -257,8 +294,8 @@ def waterfall_figure(contrib: pl.DataFrame, vehicle_id: int) -> go.Figure:
     fig.update_layout(
         title=f"Por qué el camión {vehicle_id} tiene este riesgo ({ratio} veces el promedio)",
         xaxis={
-            "title": "Aporte al logaritmo del riesgo (positivo: más riesgo)",
-            "range": [min(xs.min(), total, 0) - 0.08 * span, max(xs.max(), total, 0) + 0.18 * span],
+            "title": "Aporte al riesgo (escala log)",
+            "range": [min(xs.min(), total, 0) - 0.08 * span, max(xs.max(), total, 0) + 0.3 * span],
         },
         yaxis={"automargin": True, "autorange": "reversed"},
         height=540,
@@ -274,8 +311,11 @@ def results_figure(metrics: dict) -> go.Figure:
     rows.append(("Nunca inspeccionar", metrics["reference_test"]["always_0"], "ref"))
     rows += [(d["label_es"], d["test_cost"], "lit") for d in metrics["literature"]]
     rows.sort(key=lambda r: -r[1])
+    # Long names wrap so the bars keep their width on phones.
+    rows = [("<br>".join(textwrap.wrap(r[0], 30)), r[1], r[2]) for r in rows]
+    cox = "<br>".join(textwrap.wrap(MODEL_LABEL["cox"], 30))
     color = {"own": CONTEXT_GRAY, "ref": PALETTE["text_muted"], "lit": "#C9D3D0"}
-    colors = [PALETTE["accent"] if r[0] == MODEL_LABEL["cox"] else color[r[2]] for r in rows]
+    colors = [PALETTE["accent"] if r[0] == cox else color[r[2]] for r in rows]
     fig = go.Figure(
         go.Bar(
             x=[r[1] for r in rows],
@@ -289,8 +329,8 @@ def results_figure(metrics: dict) -> go.Figure:
     fig.update_layout(
         title="Costo del desafío en los 5.045 camiones de prueba (menor es mejor)",
         xaxis={
-            "title": "Costo total (unidades del desafío)",
-            "range": [0, max(r[1] for r in rows) * 1.14],
+            "title": "Costo total (u. del desafío)",
+            "range": [0, max(r[1] for r in rows) * 1.25],
         },
         yaxis={"automargin": True},
         height=560,
